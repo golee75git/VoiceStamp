@@ -4594,3 +4594,11 @@ restore-shot-clock.bat
 ```
 
 Restores the watermark, save, and EXIF read path from `src.pre-shot-clock/` and deletes `src/services/shotClock.ts` (before the bottom-right `YYYY.MM.DD HH:mm` shutter time).
+
+## Landing home poster restore (2026-11-18)
+
+```bat
+restore-landing-home-poster.bat
+```
+
+Restores `public/landing.html` and `public/help.html` from `public.pre-landing-home-poster/` (before the two body sections were replaced by `home.png`). `public/home.png` is left in place.

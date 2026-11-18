@@ -1,3 +1,37 @@
+# 수정기록 — 홈 본문 안내 그림 (2026-11-18)
+
+## 목적
+안내 페이지 본문에서 「현장·시설 기록이 많을 때」부터 「PDF·이미지·HWPX로 공유합니다.」까지를 빼고, 저장소의 `home.png`를 넣는다.
+
+## 변경 파일
+| 구분 | 경로 |
+|------|------|
+| **신규** | `public/home.png` (루트 `home.png` 복사), `restore-landing-home-poster.bat` |
+| **신규** | `docs/DESIGN-landing-home-poster-20261118.md`, `docs/SECURITY-landing-home-poster-20261118.md` |
+| **신규(스냅샷)** | `public.pre-landing-home-poster/` |
+| **재사용·수정** | `public/landing.html`, `public/help.html` |
+| **재사용·수정** | `RESTORE.md`, `docs/CHANGELOG.md`, `docs/LICENSE-NOTICE.md`, `docs/README.md` |
+| **신규/갱신** | `수정기록.txt` |
+
+## 설계 요약
+- 히어로, 설치 버튼, QR, 개인정보 안내, APK 주소는 그대로다.
+- 앱 소스와 JS 번들은 바꾸지 않았다. 번들 A·B·C는 다시 넣지 않았다.
+- 글꼴 파일을 넣지 않았다. 페이지는 기기 기본 글자만 사용한다.
+
+## 보안
+- 그림 주소는 같은 출처 `/home.png`만 사용한다. 자세한 내용은 `docs/SECURITY-landing-home-poster-20261118.md`.
+
+## 특허
+- 정적 그림 교체이다. 특허 비침해를 보장하지 않는다. 청구항과 대조할 신규 기술 구성은 없다.
+
+## Play 스토어
+- 새 권한 없음. 다운로드 APK는 `VoiceStamp_20261106_120113.apk`를 유지한다.
+
+## APK
+- 이번 안내 페이지 변경만으로는 앱 바이너리가 바뀌지 않는다. 절차에 따라 로컬 APK를 다시 만든 뒤에는 파일명을 이 기록에 적는다. 사이트 다운로드 주소는 이번 범위에서 바꾸지 않는다.
+
+---
+
 # 수정기록 — 워터마크 오른쪽 아래 EXIF 촬영 시각 (2026-11-06)
 
 ## 목적
