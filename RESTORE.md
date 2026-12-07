@@ -4611,6 +4611,14 @@ restore-home-nav-captions.bat
 
 Restores `src/components/CameraScreen.tsx` and `public/help.html` from `*.pre-home-nav-captions/` (before the words 모으기, 템플릿, 목록, 설정 under the camera-home icons).
 
+## Device camera bridge restore (2026-12-07)
+
+```bat
+restore-device-shot.bat
+```
+
+Restores Android system capture to the previous image-picker call. Puts back `MainActivity.kt`, `MainApplication.kt`, `AndroidManifest.xml`, `pickStampImage.ts`, and `public/help.html`, and deletes `DeviceShotBridge.kt` plus `device_shot_paths.xml`.
+
 ## Home menu scale restore (2026-12-07)
 
 ```bat

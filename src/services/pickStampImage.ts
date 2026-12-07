@@ -1,7 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
+import { NativeModules, Platform } from 'react-native';
 
 import { STAMP_CAPTURE_JPEG_QUALITY } from '../constants/captureImageBudget';
-import { readShotEpochFromExif } from './shotClock';
+import { readShotDateTimeFromFile } from 'voicestamp-gallery';
+import { epochFromExifDateTime, readShotEpochFromExif } from './shotClock';
+
+type DeviceShotNative = {
+  open: () => Promise<string | null>;
+};
 
 const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ['images'],
@@ -151,10 +157,27 @@ export async function pickImagesFromLibrary(): Promise<PickedStampImage[]> {
   return out;
 }
 
+async function takeAndroidDevicePhoto(): Promise<CapturedCameraPhoto | null> {
+  const bridge = NativeModules.VoiceStampDeviceShot as DeviceShotNative | undefined;
+  if (!bridge?.open) {
+    throw new Error('카메라 화면을 열 수 없습니다. 앱을 다시 설치한 뒤 촬영해 주세요.');
+  }
+  const uri = await bridge.open();
+  if (!uri) {
+    return null;
+  }
+  const shotAt = epochFromExifDateTime(await readShotDateTimeFromFile(uri));
+  return { uri, shotAt };
+}
+
 export async function takePhotoWithSystemCamera(): Promise<CapturedCameraPhoto | null> {
   const permission = await ImagePicker.requestCameraPermissionsAsync();
   if (!permission.granted) {
     throw new Error('카메라 접근 권한이 필요합니다.');
+  }
+
+  if (Platform.OS === 'android') {
+    return takeAndroidDevicePhoto();
   }
 
   const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS);

@@ -1,3 +1,51 @@
+# 수정기록 — Android 기기 카메라 앱 촬영 (2026-12-07)
+
+## 목적
+시스템 촬영이 액티비티가 다시 만들어진 뒤에도 같은 거절로 막히지 않게 한다. Android는 기기 카메라 앱을 연다. 앱 내 카메라와 저장은 그대로다.
+
+## 변경 파일
+| 구분 | 경로 |
+|------|------|
+| **신규** | `android/app/src/main/java/com/voicestamp/app/DeviceShotBridge.kt` |
+| **신규** | `android/app/src/main/res/xml/device_shot_paths.xml` |
+| **신규** | `restore-device-shot.bat` |
+| **신규** | `docs/DESIGN-device-shot-20261207.md`, `docs/SECURITY-device-shot-20261207.md` |
+| **신규(스냅샷)** | `android.pre-device-shot/`, `src.pre-device-shot/`, `public.pre-device-shot/` |
+| **재사용·수정** | `MainActivity.kt`, `MainApplication.kt`, `AndroidManifest.xml`, `pickStampImage.ts` |
+| **재사용·수정** | `public/help.html`, `public/landing.html`, `public/info.html` |
+| **재사용·수정** | `src/constants/apkBuildLabel.ts` |
+| **재사용·수정** | `RESTORE.md`, `docs/CHANGELOG.md`, `docs/README.md` |
+| **갱신** | `수정기록.txt` |
+| **배포 파일** | `releases/VoiceStamp_20261207_183312.apk` |
+
+## 설계 요약
+- Android만 앱 화면이 시작되기 전에 등록한 플랫폼 촬영으로 기기 카메라 앱을 연다.
+- 임시 사진은 앱 캐시 `device-shots`에만 둔다. FileProvider는 그 폴더만 연다.
+- iOS·웹은 기존 호출을 유지한다.
+- 글꼴 파일은 없다. 기기 시스템 글꼴이다.
+- 번들 A·B·C와 저장·목록·내보내기는 그대로다.
+- `/android`는 gitignore라 이번 네이티브 파일만 추적한다. 나머지는 이 기기 빌드 폴더에 있다.
+
+## 보안
+- 새 권한 없음. 사진은 서버로 보내지 않는다. 자세한 내용은 `docs/SECURITY-device-shot-20261207.md`.
+
+## 특허
+- 기기 카메라 앱을 열어 JPEG를 받는 구성이다. 신규 영상 처리 알고리즘은 없다. 특허 비침해를 보장하지 않는다.
+
+## Play 스토어
+- 새 권한 없음. 버전명 1.0.0 유지. 테스터 APK이며 스토어 AAB와 서명이 다르다.
+
+## APK
+- 로컬 재빌드: `VoiceStamp_20261207_183312.apk`
+- 설정 앱 정보(Android)에 같은 파일명이 들어간다.
+- 랜딩·앱 정보 다운로드 주소와 `releases/`에 이 파일을 둔다.
+
+## 검증
+- `compileReleaseKotlin`과 `assembleRelease` 성공. 묶인 스크립트에 `VoiceStamp_20261207_183312.apk`가 있다.
+- 실기기에서 셔터를 누르는 확인은 하지 않았다.
+
+---
+
 # 수정기록 — 카메라 홈 메뉴 크기 (2026-12-07)
 
 ## 목적

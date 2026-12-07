@@ -38,6 +38,8 @@
 | [DESIGN-landing-home-poster-20261118.md](./DESIGN-landing-home-poster-20261118.md) | 기획·웹 | 홈 본문을 `home.png` 한 장으로 교체 |
 | [DESIGN-home-nav-captions-20261207.md](./DESIGN-home-nav-captions-20261207.md) | 기획·UI | 카메라 홈 아이콘 아래 글자 |
 | [DESIGN-home-menu-scale-20261207.md](./DESIGN-home-menu-scale-20261207.md) | 기획·UI | 홈 메뉴 1.5배와 짧은 화면 축소 |
+| [DESIGN-device-shot-20261207.md](./DESIGN-device-shot-20261207.md) | 기획·Android | 시스템 촬영을 기기 카메라 앱으로 연다 |
+| [SECURITY-device-shot-20261207.md](./SECURITY-device-shot-20261207.md) | 보안·법무 | 기기 카메라 앱 촬영의 권한·캐시·OFL·GPL·특허 메모 |
 | [SECURITY-home-menu-scale-20261207.md](./SECURITY-home-menu-scale-20261207.md) | 보안·UI | 홈 메뉴 크기. 신규 의존성·권한 없음 |
 | [SECURITY-home-nav-captions-20261207.md](./SECURITY-home-nav-captions-20261207.md) | 보안·UI | 홈 메뉴 글자. 신규 의존성·권한 없음 |
 | [SECURITY-landing-home-poster-20261118.md](./SECURITY-landing-home-poster-20261118.md) | 보안·웹 | 랜딩 안내 그림. 신규 의존성·원격 리소스 없음 |
