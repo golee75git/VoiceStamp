@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |------|------|
 | 문서 갱신 | 2026-12-07 — 카메라 홈 메뉴 1.5배, 짧은 화면은 비율로 축소 |
-| 권장 APK | `releases/VoiceStamp_20261207_094507.apk` |
+| 권장 APK | `releases/VoiceStamp_20261207_101057.apk` |
 | 기준 커밋 | `bba7014` 연결 비교 엑셀 사진 가로 |
 | 상세 | [PRD.md](./PRD.md) §12–13 · [PLAN.md](./PLAN.md) §10–11 · [PROJECT.md](./PROJECT.md) §4·§7.4·§12 · [README.md](./README.md) · [RELEASE-CHANNELS.md](./RELEASE-CHANNELS.md) · [PLAY-STORE-QA.md](./PLAY-STORE-QA.md) |
 
@@ -16,7 +16,7 @@
 
 | 날짜 | 주요 변경 | 대표 커밋 · APK |
 |------|-----------|-----------------|
-| **2026-12-07** | 카메라 홈 옆 아이콘·글자 **1.5배**. 위쪽 그림을 올려 간격을 둠. 세로 740 미만은 같은 비율로 축소(하한 0.75). 도움말 | `restore-home-menu-scale.bat` |
+| **2026-12-07** | 카메라 홈 옆 아이콘·글자 **1.5배**. 위쪽 그림을 올려 간격을 둠. 세로 740 미만은 같은 비율로 축소(하한 0.75). 도움말 · APK `101057` | `restore-home-menu-scale.bat` · `101057` |
 | **2026-12-07** | 카메라 홈 옆 아이콘 아래에 **모으기·템플릿·목록·설정**. 도움말 같은 이름. 설정 앱 정보에 APK 파일명 · APK `094507` | `restore-home-nav-captions.bat` · `094507` |
 | **2026-11-18** | 홈 본문 「현장·시설 기록이 많을 때」부터 「이렇게 씁니다」를 `home.png`로 교체. 도움말 웹 진입 문장. 앱 코드·권장 APK는 `120113` 유지 | `restore-landing-home-poster.bat` · `120113` |
 | **2026-11-06** | 워터마크 오른쪽 아래(QR이 있으면 그 왼쪽)에 원본 EXIF 촬영 시각 `YYYY.MM.DD HH:mm`. 태그가 없으면 빈 칸 · 도움말 · APK `120113` | `restore-shot-clock.bat` · `120113` |

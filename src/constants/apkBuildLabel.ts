@@ -1,1 +1,1 @@
-export const APK_BUILD_FILENAME = 'VoiceStamp_20261207_094507.apk';
+export const APK_BUILD_FILENAME = 'VoiceStamp_20261207_101057.apk';
