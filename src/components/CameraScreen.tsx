@@ -10,6 +10,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
   type AppStateStatus,
 } from 'react-native';
@@ -64,6 +65,15 @@ const CAMERA_HOME_IMAGES: Record<CameraHomeBg, number> = {
   mainint1: cameraHomeMainint1,
 };
 
+const CAMERA_HOME_MENU_FULL_HEIGHT = 740;
+const CAMERA_HOME_MENU_MIN_SCALE = 0.75;
+
+function cameraHomeMenuFit(windowHeight: number): number {
+  if (windowHeight >= CAMERA_HOME_MENU_FULL_HEIGHT) return 1;
+  const ratio = windowHeight / CAMERA_HOME_MENU_FULL_HEIGHT;
+  return ratio < CAMERA_HOME_MENU_MIN_SCALE ? CAMERA_HOME_MENU_MIN_SCALE : ratio;
+}
+
 type CameraScreenProps = {
   refreshKey: number;
   /** Open the saved capture path once when this home is shown after a later app launch. */
@@ -90,6 +100,7 @@ export function CameraScreen({
   onSaved,
   captureStampForExport,
 }: CameraScreenProps) {
+  const { height: windowHeight } = useWindowDimensions();
   const [permission, requestPermission] = ImagePicker.useCameraPermissions();
   const [capturedUri, setCapturedUri] = useState<string | null>(null);
   const [capturedShotAt, setCapturedShotAt] = useState<number | null>(null);
@@ -1037,11 +1048,21 @@ export function CameraScreen({
   const homeOnLight = isLeftHand || cameraHomeBg === 'mainint1';
   const activeListIcon = isLeftHand ? listIconLeft : listIcon;
   const activeSettingsIcon = isLeftHand ? settingsIconBlack : settingsIcon;
+  const menuFit = cameraHomeMenuFit(windowHeight);
+  const menuIcon = Math.round(66 * menuFit);
+  const menuWord = Math.round(17 * menuFit);
+  const menuWordLine = Math.round(21 * menuFit);
+  const menuHitW = Math.round(72 * menuFit);
+  const menuHitH = Math.round(90 * menuFit);
+  const splashLift = Math.round(140 * menuFit);
+  const menuHit = { width: menuHitW, height: menuHitH };
+  const menuGlyph = { width: menuIcon, height: menuIcon };
+  const menuWordStyle = { fontSize: menuWord, lineHeight: menuWordLine };
 
   return (
     <View style={[styles.container, { backgroundColor: homeFill }]}>
       <View style={[styles.launcher, { backgroundColor: homeFill }]}>
-        <View style={styles.launcherSplash}>
+        <View style={[styles.launcherSplash, { paddingBottom: splashLift }]}>
           <Image
             source={homeImage}
             style={styles.launcherImage}
@@ -1121,42 +1142,42 @@ export function CameraScreen({
       >
         {projectCollectEnabled && onOpenProjectCollect ? (
           <Pressable
-            style={[styles.navButton, styles.navIconButton]}
+            style={[styles.navButton, styles.navIconButton, menuHit]}
             onPress={onOpenProjectCollect}
             disabled={cameraBusy || actionSheetVisible}
             accessibilityRole="button"
             accessibilityLabel="모으기"
           >
-            <Image source={projectCollectIcon} style={styles.navIcon} resizeMode="contain" />
-            <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight]}>모으기</Text>
+            <Image source={projectCollectIcon} style={[styles.navIcon, menuGlyph]} resizeMode="contain" />
+            <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight, menuWordStyle]}>모으기</Text>
           </Pressable>
         ) : null}
         <Pressable
-          style={[styles.navButton, styles.navIconButton]}
+          style={[styles.navButton, styles.navIconButton, menuHit]}
           onPress={() => setTemplateSheetVisible(true)}
           disabled={cameraBusy || actionSheetVisible}
           accessibilityLabel="템플릿"
         >
-          <Image source={templateIcon} style={styles.navIcon} resizeMode="contain" />
-          <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight]}>템플릿</Text>
+          <Image source={templateIcon} style={[styles.navIcon, menuGlyph]} resizeMode="contain" />
+          <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight, menuWordStyle]}>템플릿</Text>
         </Pressable>
         <Pressable
-          style={[styles.navButton, styles.navIconButton]}
+          style={[styles.navButton, styles.navIconButton, menuHit]}
           onPress={onOpenList}
           disabled={cameraBusy || actionSheetVisible}
           accessibilityLabel="목록"
         >
-          <Image source={activeListIcon} style={styles.navIcon} resizeMode="contain" />
-          <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight]}>목록</Text>
+          <Image source={activeListIcon} style={[styles.navIcon, menuGlyph]} resizeMode="contain" />
+          <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight, menuWordStyle]}>목록</Text>
         </Pressable>
         <Pressable
-          style={[styles.navButton, styles.navIconButton]}
+          style={[styles.navButton, styles.navIconButton, menuHit]}
           onPress={onOpenSettings}
           disabled={cameraBusy || actionSheetVisible}
           accessibilityLabel="설정"
         >
-          <Image source={activeSettingsIcon} style={styles.navIcon} resizeMode="contain" />
-          <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight]}>설정</Text>
+          <Image source={activeSettingsIcon} style={[styles.navIcon, menuGlyph]} resizeMode="contain" />
+          <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight, menuWordStyle]}>설정</Text>
         </Pressable>
       </View>
 
@@ -1372,19 +1393,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   navIconButton: {
-    width: 68,
-    height: 64,
+    width: 72,
+    height: 90,
     borderRadius: 12,
     backgroundColor: 'transparent',
   },
   navIcon: {
-    width: 44,
-    height: 44,
+    width: 66,
+    height: 66,
   },
   cameraHomeMenuLabel: {
     marginTop: 1,
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 17,
+    lineHeight: 21,
     fontWeight: '700',
     color: '#fff',
     textShadowColor: 'rgba(0,0,0,0.75)',

@@ -4610,3 +4610,11 @@ restore-home-nav-captions.bat
 ```
 
 Restores `src/components/CameraScreen.tsx` and `public/help.html` from `*.pre-home-nav-captions/` (before the words 모으기, 템플릿, 목록, 설정 under the camera-home icons).
+
+## Home menu scale restore (2026-12-07)
+
+```bat
+restore-home-menu-scale.bat
+```
+
+Restores `src/components/CameraScreen.tsx` and `public/help.html` from `*.pre-home-menu-scale/` (before the side icons and words were drawn at 1.5 times, the home picture was lifted, and a short window scaled that block down).
