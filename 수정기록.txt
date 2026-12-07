@@ -1,3 +1,38 @@
+# 수정기록 — 카메라 홈 아이콘 아래 글자 (2026-12-07)
+
+## 목적
+카메라 홈 옆 메뉴 아이콘 아래에 짧은 글자를 둔다. 모으기, 템플릿, 목록, 설정.
+
+## 변경 파일
+| 구분 | 경로 |
+|------|------|
+| **신규** | `restore-home-nav-captions.bat` |
+| **신규** | `docs/DESIGN-home-nav-captions-20261207.md`, `docs/SECURITY-home-nav-captions-20261207.md` |
+| **신규(스냅샷)** | `src.pre-home-nav-captions/`, `public.pre-home-nav-captions/` |
+| **재사용·수정** | `src/components/CameraScreen.tsx`, `public/help.html` |
+| **재사용·수정** | `RESTORE.md`, `docs/CHANGELOG.md`, `docs/README.md` |
+| **갱신** | `수정기록.txt` |
+
+## 설계 요약
+- 기존 버튼을 유지하고 그 안에 글자만 넣었다. 아이콘은 44로 줄여 높이를 64에 맞췄다.
+- 글꼴 파일을 넣지 않았다. 기기 시스템 글꼴만 사용한다. 저장소에 OFL 글꼴 파일은 없다.
+- 번들 A·B·C, 촬영·저장·내보내기 경로는 그대로다.
+- 설정 앱 정보는 이미 `VoiceStamp {버전} · {APK 파일명}`이다. 빌드 스크립트가 파일명을 넣는다.
+
+## 보안
+- 고정 글자만 표시한다. 자세한 내용은 `docs/SECURITY-home-nav-captions-20261207.md`.
+
+## 특허
+- 신규 기술 구성은 없다. 특허 비침해를 보장하지 않는다.
+
+## Play 스토어
+- 새 권한 없음. 버전명 1.0.0 유지. 이번 파일은 테스터 APK이며 스토어 AAB와 서명이 다르다.
+
+## APK
+- 빌드 후 이 절과 랜딩 주소를 갱신한다.
+
+---
+
 # 수정기록 — 홈 본문 안내 그림 (2026-11-18)
 
 ## 목적

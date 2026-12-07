@@ -1125,18 +1125,20 @@ export function CameraScreen({
             onPress={onOpenProjectCollect}
             disabled={cameraBusy || actionSheetVisible}
             accessibilityRole="button"
-            accessibilityLabel="취합"
+            accessibilityLabel="모으기"
           >
             <Image source={projectCollectIcon} style={styles.navIcon} resizeMode="contain" />
+            <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight]}>모으기</Text>
           </Pressable>
         ) : null}
         <Pressable
           style={[styles.navButton, styles.navIconButton]}
           onPress={() => setTemplateSheetVisible(true)}
           disabled={cameraBusy || actionSheetVisible}
-          accessibilityLabel="저장 템플릿"
+          accessibilityLabel="템플릿"
         >
           <Image source={templateIcon} style={styles.navIcon} resizeMode="contain" />
+          <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight]}>템플릿</Text>
         </Pressable>
         <Pressable
           style={[styles.navButton, styles.navIconButton]}
@@ -1145,6 +1147,7 @@ export function CameraScreen({
           accessibilityLabel="목록"
         >
           <Image source={activeListIcon} style={styles.navIcon} resizeMode="contain" />
+          <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight]}>목록</Text>
         </Pressable>
         <Pressable
           style={[styles.navButton, styles.navIconButton]}
@@ -1153,6 +1156,7 @@ export function CameraScreen({
           accessibilityLabel="설정"
         >
           <Image source={activeSettingsIcon} style={styles.navIcon} resizeMode="contain" />
+          <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight]}>설정</Text>
         </Pressable>
       </View>
 
@@ -1368,14 +1372,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   navIconButton: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 68,
+    height: 64,
+    borderRadius: 12,
     backgroundColor: 'transparent',
   },
   navIcon: {
-    width: 52,
-    height: 52,
+    width: 44,
+    height: 44,
+  },
+  cameraHomeMenuLabel: {
+    marginTop: 1,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '700',
+    color: '#fff',
+    textShadowColor: 'rgba(0,0,0,0.75)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+    includeFontPadding: false,
+  },
+  cameraHomeMenuLabelOnLight: {
+    color: '#111827',
+    textShadowColor: 'transparent',
   },
   inAppCamera: {
     flex: 1,

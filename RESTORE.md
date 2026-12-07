@@ -4602,3 +4602,11 @@ restore-landing-home-poster.bat
 ```
 
 Restores `public/landing.html` and `public/help.html` from `public.pre-landing-home-poster/` (before the two body sections were replaced by `home.png`). `public/home.png` is left in place.
+
+## Home nav captions restore (2026-12-07)
+
+```bat
+restore-home-nav-captions.bat
+```
+
+Restores `src/components/CameraScreen.tsx` and `public/help.html` from `*.pre-home-nav-captions/` (before the words 모으기, 템플릿, 목록, 설정 under the camera-home icons).

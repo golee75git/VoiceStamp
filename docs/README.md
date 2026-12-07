@@ -36,6 +36,8 @@
 | [SECURITY-collect-join-banner-20260811.md](./SECURITY-collect-join-banner-20260811.md) | 보안·UX | 취합 중 카메라 홈·저장 직전 안내 |
 | [SECURITY-landing-utf8-fix-20260811.md](./SECURITY-landing-utf8-fix-20260811.md) | 보안·웹 | 랜딩 UTF-8/`</title>` 깨짐 복구 |
 | [DESIGN-landing-home-poster-20261118.md](./DESIGN-landing-home-poster-20261118.md) | 기획·웹 | 홈 본문을 `home.png` 한 장으로 교체 |
+| [DESIGN-home-nav-captions-20261207.md](./DESIGN-home-nav-captions-20261207.md) | 기획·UI | 카메라 홈 아이콘 아래 글자 |
+| [SECURITY-home-nav-captions-20261207.md](./SECURITY-home-nav-captions-20261207.md) | 보안·UI | 홈 메뉴 글자. 신규 의존성·권한 없음 |
 | [SECURITY-landing-home-poster-20261118.md](./SECURITY-landing-home-poster-20261118.md) | 보안·웹 | 랜딩 안내 그림. 신규 의존성·원격 리소스 없음 |
 | [SECURITY-collect-banner-shutter-20260812.md](./SECURITY-collect-banner-shutter-20260812.md) | 보안·UX | 취합 중 배너를 촬영 버튼 위로 |
 | [SECURITY-collect-banner-copy-20260812.md](./SECURITY-collect-banner-copy-20260812.md) | 보안·UX | 카메라 홈 「이 사업으로 전송」 문구 |
