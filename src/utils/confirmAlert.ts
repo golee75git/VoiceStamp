@@ -23,14 +23,27 @@ export function confirmAlert(
   }
 
   return new Promise((resolve) => {
-    Alert.alert(title, message, [
-      { text: cancelText, style: 'cancel', onPress: () => resolve(false) },
-      {
-        text: confirmText,
-        style: options?.destructive ? 'destructive' : 'default',
-        onPress: () => resolve(true),
-      },
-    ]);
+    let settled = false;
+    const finish = (value: boolean) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      resolve(value);
+    };
+    Alert.alert(
+      title,
+      message,
+      [
+        { text: cancelText, style: 'cancel', onPress: () => finish(false) },
+        {
+          text: confirmText,
+          style: options?.destructive ? 'destructive' : 'default',
+          onPress: () => finish(true),
+        },
+      ],
+      { cancelable: true, onDismiss: () => finish(false) },
+    );
   });
 }
 

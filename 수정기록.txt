@@ -1,3 +1,52 @@
+# 수정기록 — 저장하지 않고 나가기 확인 (2026-12-08)
+
+## 목적
+스탬프 저장·수정 화면에서 저장 버튼을 누르지 않고 화면을 떠나면 「저장하지 않고 나가시겠습니까?」를 확인한 뒤에만 나간다.
+
+## 변경 파일
+| 구분 | 경로 |
+|------|------|
+| **신규** | `src/services/saveSheetLeaveGate.ts` |
+| **신규** | `restore-save-sheet-leave.bat` |
+| **신규** | `docs/DESIGN-save-sheet-leave-20261208.md`, `docs/SECURITY-save-sheet-leave-20261208.md` |
+| **신규(스냅샷)** | `src.pre-save-sheet-leave/`, `public.pre-save-sheet-leave/` |
+| **재사용·수정** | `src/components/StampSaveModal.tsx`, `src/screens/MainScreen.tsx`, `src/utils/confirmAlert.ts` |
+| **재사용·수정** | `public/help.html`, `public/landing.html`, `public/info.html` |
+| **재사용·수정** | `src/constants/apkBuildLabel.ts` |
+| **재사용·수정** | `RESTORE.md`, `docs/CHANGELOG.md`, `docs/README.md` |
+| **갱신** | `수정기록.txt` |
+
+## 설계 요약
+- 위에 떠 있는 확대·폴더·유형·취합·가리기·항목 말하기는 묻지 않고 그 창만 닫는다.
+- 저장 시트 자체를 닫는 뒤로가기, 이음 촬영, 앨범 이음, 저장 화면이 열린 때의 참여 링크는 같은 확인을 거친다.
+- 연결 비교는 수정 시트를 닫지 않으므로 묻지 않는다.
+- 저장·이미지 저장 성공, 이미 확인한 사진 버리기·휴지통 이동은 다시 묻지 않는다.
+- 글꼴 파일은 없다. 기기 시스템 글꼴이다.
+- 번들 A·B·C와 촬영·목록·내보내기는 그대로다.
+
+## 보안
+- 새 권한 없음. 확인 문구는 서버로 보내지 않는다. 자세한 내용은 `docs/SECURITY-save-sheet-leave-20261208.md`.
+
+## 특허
+- 폼을 닫기 전에 예/아니오를 묻는 구성이다. 신규 촬영·압축 알고리즘은 없다. 특허 비침해를 보장하지 않는다.
+
+## Play 스토어
+- 새 권한·새 데이터 수집 없음. 버전명 1.0.0 유지. 테스터 APK이며 스토어 AAB와 서명이 다르다.
+
+## APK
+- 로컬 재빌드: `VoiceStamp_20261208_165033.apk`
+- 설정 앱 정보(Android)에 같은 파일명이 들어간다.
+- 다운로드: https://raw.githubusercontent.com/golee75git/VoiceStamp/main/releases/VoiceStamp_20261208_165033.apk
+
+## 라이선스
+- 직접 의존성 검사: MIT 또는 Apache-2.0. `jszip@3.10.1`은 `(MIT OR GPL-3.0-or-later)`이며 기존 의존성이다. MIT 쪽을 유지한다. 이번 작업에서 패키지를 추가하지 않았다.
+
+## 검증
+- `assembleRelease` 성공. 묶인 스크립트에 `VoiceStamp_20261208_165033.apk`가 있다.
+- 실기기에서 저장 없이 뒤로가기·취소·이음 촬영·참여 링크를 확인해야 한다. 이 환경에서는 그 기기 조작을 실행하지 않았다.
+
+---
+
 # 수정기록 — Android 기기 카메라 앱 촬영 (2026-12-07)
 
 ## 목적

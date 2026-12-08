@@ -4626,3 +4626,11 @@ restore-home-menu-scale.bat
 ```
 
 Restores `src/components/CameraScreen.tsx` and `public/help.html` from `*.pre-home-menu-scale/` (before the side icons and words were drawn at 1.5 times, the home picture was lifted, and a short window scaled that block down).
+
+## Save sheet leave confirm restore (2026-12-08)
+
+```bat
+restore-save-sheet-leave.bat
+```
+
+Restores the stamp save sheet, the main screen join hand-off, the shared confirm dialog, the help page, and the APK download pages from `*.pre-save-sheet-leave/`, and deletes `src/services/saveSheetLeaveGate.ts` (before leaving an unsaved stamp sheet asked 「저장하지 않고 나가시겠습니까?」).

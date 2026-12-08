@@ -17,6 +17,7 @@ import {
   parseProjectJoinLink,
   takePendingJoinUrl,
 } from '../services/projectJoinLink';
+import { askSaveSheetLeave } from '../services/saveSheetLeaveGate';
 
 type Screen = 'camera' | 'list' | 'settings' | 'trash' | 'ossLicenses' | 'projectCollect';
 type SettingsReturn = 'camera' | 'list';
@@ -66,11 +67,17 @@ export function MainScreen({
   const openJoinFromUrl = useCallback((url: string) => {
     if (Platform.OS === 'web') return;
     if (!parseProjectJoinLink(url)) return;
-    takePendingJoinUrl();
-    setJoinLaunchText(url);
-    setCollectOpenedFromLink(true);
-    setCollectReturnTo('camera');
-    setScreen('projectCollect');
+    void (async () => {
+      const allowed = await askSaveSheetLeave();
+      takePendingJoinUrl();
+      if (!allowed) {
+        return;
+      }
+      setJoinLaunchText(url);
+      setCollectOpenedFromLink(true);
+      setCollectReturnTo('camera');
+      setScreen('projectCollect');
+    })();
   }, []);
 
   useEffect(() => {

@@ -38,6 +38,8 @@
 | [DESIGN-landing-home-poster-20261118.md](./DESIGN-landing-home-poster-20261118.md) | 기획·웹 | 홈 본문을 `home.png` 한 장으로 교체 |
 | [DESIGN-home-nav-captions-20261207.md](./DESIGN-home-nav-captions-20261207.md) | 기획·UI | 카메라 홈 아이콘 아래 글자 |
 | [DESIGN-home-menu-scale-20261207.md](./DESIGN-home-menu-scale-20261207.md) | 기획·UI | 홈 메뉴 1.5배와 짧은 화면 축소 |
+| [DESIGN-save-sheet-leave-20261208.md](./DESIGN-save-sheet-leave-20261208.md) | 기획·UI | 저장 없이 저장 화면을 닫기 전에 확인 |
+| [SECURITY-save-sheet-leave-20261208.md](./SECURITY-save-sheet-leave-20261208.md) | 보안·UI | 저장 없이 나가기 확인. 신규 의존성·권한 없음 |
 | [DESIGN-device-shot-20261207.md](./DESIGN-device-shot-20261207.md) | 기획·Android | 시스템 촬영을 기기 카메라 앱으로 연다 |
 | [SECURITY-device-shot-20261207.md](./SECURITY-device-shot-20261207.md) | 보안·법무 | 기기 카메라 앱 촬영의 권한·캐시·OFL·GPL·특허 메모 |
 | [SECURITY-home-menu-scale-20261207.md](./SECURITY-home-menu-scale-20261207.md) | 보안·UI | 홈 메뉴 크기. 신규 의존성·권한 없음 |
@@ -110,8 +112,9 @@
 - **성능·헬스체크:** [HEALTHCHECK.md](./HEALTHCHECK.md) — A/B/C **누적 적용**, 기준선 APK `193317`, 다음 후보는 §2
 - **웹:** https://voicestamp-gilt.vercel.app — **`/`** APK 안내·큰 **웹테스트**(`/app`) · 방문 집계 · **보안 헤더**·visitor POST 제한 · **QR·링크 공유**
 - **정책:** `/privacy` · `/license` · `/help` · `/info` · [LICENSE-NOTICE.md](./LICENSE-NOTICE.md) · [PLAY-DATA-SAFETY.md](./PLAY-DATA-SAFETY.md)
-- **권장 APK (설치·GitHub):** `releases/VoiceStamp_20261106_120113.apk` — 워터마크 오른쪽 아래 EXIF 촬영 시각
-- **APK raw URL (GitHub):** https://raw.githubusercontent.com/golee75git/VoiceStamp/main/releases/VoiceStamp_20261106_120113.apk
+- **권장 APK (설치·GitHub):** `releases/VoiceStamp_20261208_165033.apk` — 저장하지 않고 나가기 전에 확인
+- **APK raw URL (GitHub):** https://raw.githubusercontent.com/golee75git/VoiceStamp/main/releases/VoiceStamp_20261208_165033.apk
+- **이전 권장 APK:** `releases/VoiceStamp_20261207_183312.apk` — Android 시스템 촬영은 기기 카메라 앱
 - **이전 권장 APK:** `releases/VoiceStamp_20261105_182755.apk` — 빈 칸은 별도 영역·워터마크에서 제외
 - **이전 권장 APK:** `releases/VoiceStamp_20261105_105455.apk` — 바로 촬영 때 홈 그림 생략
 - **이전 권장 APK:** `releases/VoiceStamp_20261105_102737.apk` — 앱을 열면 촬영

@@ -22,6 +22,7 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useSpeechInput } from '../hooks/useSpeechInput';
+import { bindSaveSheetLeaveAsk } from '../services/saveSheetLeaveGate';
 import { confirmAlert, showAlert } from '../utils/confirmAlert';
 import { buildJoinAwareDefaultTitle } from '../services/projectImportedStamps';
 import {
@@ -1700,8 +1701,31 @@ export function StampSaveModal({
     setImageViewerVisible(false);
   };
 
+  const leavePromptOpenRef = useRef(false);
+
+  /* SAVE_SHEET_LEAVE: 저장·이미지 저장이 끝나기 전에 시트를 닫으면 확인한다. 되돌리: restore-save-sheet-leave.bat */
+  const confirmStampSheetLeave = useCallback(async (): Promise<boolean> => {
+    if (saving || leavePromptOpenRef.current) {
+      return false;
+    }
+    leavePromptOpenRef.current = true;
+    try {
+      const confirmed = await confirmAlert('나가기', '저장하지 않고 나가시겠습니까?', {
+        confirmText: '나가기',
+        cancelText: '취소',
+        destructive: true,
+      });
+      if (confirmed) {
+        onClose();
+      }
+      return confirmed;
+    } finally {
+      leavePromptOpenRef.current = false;
+    }
+  }, [onClose, saving]);
+
   const handleSaveSheetBack = useCallback(() => {
-    if (saveSheetBackLockRef.current || saving) {
+    if (saveSheetBackLockRef.current || saving || leavePromptOpenRef.current) {
       return;
     }
     saveSheetBackLockRef.current = true;
@@ -1735,7 +1759,7 @@ export function StampSaveModal({
       setSlotSpeechOpen(false);
       return;
     }
-    onClose();
+    void confirmStampSheetLeave();
   }, [
     saving,
     imageViewerVisible,
@@ -1745,7 +1769,7 @@ export function StampSaveModal({
     joinSwitchBusy,
     privacyModalOpen,
     slotSpeechOpen,
-    onClose,
+    confirmStampSheetLeave,
   ]);
 
   useEffect(() => {
@@ -1758,6 +1782,14 @@ export function StampSaveModal({
     });
     return () => sub.remove();
   }, [visible, handleSaveSheetBack]);
+
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+    bindSaveSheetLeaveAsk(() => confirmStampSheetLeave());
+    return () => bindSaveSheetLeaveAsk(null);
+  }, [visible, confirmStampSheetLeave]);
 
   const persistFieldLabel = useCallback(
     async (
@@ -2256,7 +2288,14 @@ export function StampSaveModal({
                   <>
                     <Pressable
                       style={[styles.followLinkButton, saving ? { opacity: 0.5 } : null]}
-                      onPress={() => onRequestFollowUp('camera')}
+                      onPress={() => {
+                        void (async () => {
+                          const confirmed = await confirmStampSheetLeave();
+                          if (confirmed) {
+                            onRequestFollowUp('camera');
+                          }
+                        })();
+                      }}
                       disabled={saving}
                       accessibilityRole="button"
                       accessibilityLabel="이음 촬영"
@@ -2265,7 +2304,14 @@ export function StampSaveModal({
                     </Pressable>
                     <Pressable
                       style={[styles.followLinkButton, saving ? { opacity: 0.5 } : null]}
-                      onPress={() => onRequestFollowUp('album')}
+                      onPress={() => {
+                        void (async () => {
+                          const confirmed = await confirmStampSheetLeave();
+                          if (confirmed) {
+                            onRequestFollowUp('album');
+                          }
+                        })();
+                      }}
                       disabled={saving}
                       accessibilityRole="button"
                       accessibilityLabel="앨범 이음"
