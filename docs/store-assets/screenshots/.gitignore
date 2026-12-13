@@ -1,0 +1,6 @@
+docs/store-assets/screenshots/
+# Play Console phone screenshots (LEG-05)
+# Add PNG/WebP here or upload directly in Play Console.
+# Do not commit oversized marketing videos.
+*
+!.gitignore

@@ -15,10 +15,13 @@ VoiceStamp-debug.apk
 .kotlin/
 *.orig.*
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
 *.mobileprovision
+credentials/*
+!credentials/README.md
 
 # Metro
 .metro-health-check*
@@ -44,3 +47,19 @@ yarn-error.*
 /android
 
 .vercel
+
+# local scratch, logs and tool folders (kept on disk)
+.scratch*
+*.log
+.build-apk-log.txt
+build-apk-log.txt
+tmp_line.txt
+tmp-gradle-deps.txt
+Untitled-*.txt
+.bkit/
+.idea/
+dist-apk-test/
+modules/*/android/.gradle/
+modules/*/android/build*/
+# dated APKs built at the repo root (releases/ is not affected)
+/VoiceStamp_*.apk

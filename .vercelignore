@@ -1,4 +1,11 @@
 *.apk
-android/
-.bkit/
-.idea/
+releases
+.git
+.bkit
+.scratch*
+android
+.idea
+credentials
+dist-apk-test
+node_modules
+*.log

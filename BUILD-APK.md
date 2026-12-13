@@ -180,8 +180,25 @@ Metro/이전 Expo 프로세스 종료 후 재시작. APK 빌드와는 무관.
 | 파일 | 역할 |
 |------|------|
 | `build-apk.bat` | Release/Debug APK 빌드 (`VoiceStamp_YYYYMMDD_HHmmss.apk`) |
-| `eas.json` | EAS 클라우드 빌드용 (로컬 대안) |
+| `eas.json` | EAS: `preview`(internal APK) · `production`(AAB, autoIncrement) · submit→internal draft |
+| `scripts/create-upload-keystore.bat` | Play 업로드 keystore 생성 (`C:\VoiceStamp-secrets\`) |
+| `docs/PLAY-STORE-QA.md` | Play 본격 테스트·Internal 동등성 런북 |
 | `android/gradle.properties` | arm64 단일 아키텍처 등 |
 | `RESTORE.md` | 전체/부분 복구 (§8~36) |
 | `docs/PROJECT.md` | 빌드·APK·커밋 이력 |
 | `docs/PRD.md` | 제품 요구사항 |
+
+---
+
+## Play 스토어 AAB (클라우드)
+
+테스터는 위 Release APK. 스토어용:
+
+```bash
+eas login
+eas credentials
+eas build --profile production --platform android
+eas submit --profile production --platform android
+```
+
+상세: [docs/PLAY-STORE-QA.md](docs/PLAY-STORE-QA.md) · [docs/RELEASE-CHANNELS.md](docs/RELEASE-CHANNELS.md)
