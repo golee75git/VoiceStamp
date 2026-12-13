@@ -146,6 +146,9 @@ export function CameraScreen({
   const [voiceOn, setVoiceOn] = useState(false);
   const voiceStartingRef = useRef(false);
   const shutterLockRef = useRef(false);
+  const lastStampIdRef = useRef<string | null>(null);
+  /** The save sheet was opened from voice capture; go back to it on close. */
+  const [voiceSheet, setVoiceSheet] = useState(false);
   const inAppCapturingRef = useRef(false);
   const hrefLockedRef = useRef(false);
   const reuseLocationRef = useRef<QuickCaptureLocation | null>(null);
@@ -375,7 +378,13 @@ export function CameraScreen({
     cancelLocationPrefetch();
     savedAndClosingRef.current = false;
     setAutoLaunch(false);
-  }, [cancelLocationPrefetch]);
+    if (voiceSheet) {
+      setVoiceSheet(false);
+      setInAppCameraReady(false);
+      setInAppCameraMode('continuous');
+      setVoiceOn(true);
+    }
+  }, [cancelLocationPrefetch, voiceSheet]);
 
   const handleCameraError = useCallback((error: unknown) => {
     const message = error instanceof Error ? error.message : '카메라에 실패했습니다.';
@@ -482,6 +491,7 @@ export function CameraScreen({
   );
 
   const exitInAppCamera = useCallback(() => {
+    lastStampIdRef.current = null;
     setVoiceOn(false);
     setInAppCameraMode(null);
     setInAppCameraReady(false);
@@ -578,7 +588,7 @@ export function CameraScreen({
     }
   }, [previewOpenHref]);
 
-  const handleInAppShutter = useCallback(async (): Promise<boolean> => {
+  const handleInAppShutter = useCallback(async (review = false): Promise<boolean> => {
     if (
       !cameraRef.current ||
       shutterLockRef.current ||
@@ -625,6 +635,14 @@ export function CameraScreen({
       }
 
       const shotAt = readShotEpochFromExif(photo.exif as Record<string, unknown> | null | undefined);
+      if (review && voiceOn) {
+        previewHrefRef.current = null;
+        lastStampIdRef.current = null;
+        setVoiceSheet(true);
+        startLocationPrefetch(photo.uri);
+        openSaveModal(photo.uri, seedHref, shotAt);
+        return true;
+      }
       let savedLocation: QuickCaptureLocation | null;
       try {
         savedLocation = await saveQuickCapture({
@@ -633,12 +651,16 @@ export function CameraScreen({
           captureForExport: captureStampForExport,
           reuseLocation: reuseLocationRef.current ?? undefined,
           sourceUrl: seedHref || undefined,
+          onStampSaved: (stampId) => {
+            lastStampIdRef.current = stampId;
+          },
         });
       } catch (error) {
         if (!voiceOn) {
           throw error;
         }
         handleCameraError(error);
+        setVoiceSheet(true);
         openSaveModal(photo.uri, seedHref, shotAt);
         return false;
       }
@@ -671,6 +693,7 @@ export function CameraScreen({
     onSaved,
     openSaveModal,
     previewOpenHref,
+    startLocationPrefetch,
     startLocationWarmup,
     voiceOn,
   ]);
@@ -707,6 +730,8 @@ export function CameraScreen({
     requestPermission,
     startLocationWarmup,
   ]);
+
+  const getLastStampId = useCallback(() => lastStampIdRef.current, []);
 
   const handleVoiceSiteChanged = useCallback(() => {
     reuseLocationRef.current = null;
@@ -1005,6 +1030,7 @@ export function CameraScreen({
           <VoiceCaptureOverlay
             onCapture={handleInAppShutter}
             onSiteChanged={handleVoiceSiteChanged}
+            getLastStampId={getLastStampId}
             onExit={exitInAppCamera}
           />
         ) : (
@@ -1305,6 +1331,10 @@ export function CameraScreen({
         locationPrefetchLoading={locationPrefetchLoading}
         locationPrefetchFinished={locationPrefetchFinished}
         capturedSourceUrl={saveSeedSourceUrl}
+        voice={voiceSheet}
+        onStampPersisted={(stampId) => {
+          lastStampIdRef.current = stampId;
+        }}
         onClose={closeSaveModal}
         onSaved={() => {
           savedAndClosingRef.current = true;

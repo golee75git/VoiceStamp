@@ -134,6 +134,8 @@ import {
   SaveSlotSpeechSheet,
   type SaveSlotSpeechDraft,
 } from './SaveSlotSpeechSheet';
+import { VoiceSaveSheetBar } from './VoiceSaveSheetBar';
+import type { SheetField, SheetFieldKey } from '../services/voiceCommandParser';
 
 /* STAMP_PREVIEW_ZOOM_BADGE: 스탬프 저장·수정 미리보기 확대/수정 안내. 되돌리: require·wrapper·styles·aria 문구 삭제 */
 const zoomEditIcon = require('../../assets/zoom.png');
@@ -290,6 +292,9 @@ type StampSaveModalProps = {
   onRequestCompare?: () => void;
   /** album = 갤러리, shot = 촬영. 기본 shot. */
   joinSendWay?: 'album' | 'shot';
+  /** Opened by voice capture: fields, save, and cancel are spoken. */
+  voice?: boolean;
+  onStampPersisted?: (stampId: string) => void;
 };
 
 /* FOLLOW_TITLE_SEQ: 이음 초안은 처음 제목 유지·(이음 n)만 증가. 칸 수정 허용. 저장 시 재작성 없음. 되돌리: restore-follow-title-seq.bat */
@@ -356,7 +361,10 @@ export function StampSaveModal({
   onRequestFollowUp,
   onRequestCompare,
   joinSendWay = 'shot',
+  voice = false,
+  onStampPersisted,
 }: StampSaveModalProps) {
+  const [voiceTarget, setVoiceTarget] = useState<SheetFieldKey | null>(null);
   const isEdit = stamp != null;
   const isFollowUpCreate = !isEdit && followUpParent != null;
   const [siteName, setSiteName] = useState('');
@@ -880,7 +888,7 @@ export function StampSaveModal({
       setSlotSpeechOpen(false);
       return;
     }
-    if (isEdit || isFollowUpCreate || Platform.OS === 'web' || !saveSlotSpeechEnabled || !available) {
+    if (voice || isEdit || isFollowUpCreate || Platform.OS === 'web' || !saveSlotSpeechEnabled || !available) {
       return;
     }
     if (slotSpeechOpenedRef.current) {
@@ -895,7 +903,7 @@ export function StampSaveModal({
     return () => {
       clearTimeout(timer);
     };
-  }, [visible, isEdit, isFollowUpCreate, saveSlotSpeechEnabled, available, stop]);
+  }, [visible, voice, isEdit, isFollowUpCreate, saveSlotSpeechEnabled, available, stop]);
 
   useEffect(() => {
     if (!visible || !followUpParent || isEdit) {
@@ -1536,6 +1544,11 @@ export function StampSaveModal({
   }, [visible, isEdit, floorPickerMode, placeLabel, siteName, groupName]);
 
   const handleMicPress = async (target: SpeechTarget) => {
+    // One recognizer only: while voice capture listens, a mic button picks the field.
+    if (voice) {
+      setVoiceTarget(target === 'sourceUrl' ? null : target);
+      return;
+    }
     if (listening && speechTarget === target) {
       stop();
       setSpeechTarget(null);
@@ -2124,6 +2137,7 @@ export function StampSaveModal({
       if (!persisted) {
         return;
       }
+      onStampPersisted?.(persisted.id);
       onSaved();
       onClose();
     } catch (err) {
@@ -2255,6 +2269,35 @@ export function StampSaveModal({
         Boolean(isEdit && stamp?.floor))) ||
     Boolean(isEdit && stamp?.floor);
 
+  const voiceFields: SheetField[] = (
+    [
+      ['title', titleFieldLabel, ['제목']],
+      ['place', placeFieldLabel, ['장소', '위치']],
+      ['memo', memoFieldLabel, ['메모', '설명', '내용']],
+      ['extra1', extra1FieldLabel, []],
+      ['extra2', extra2FieldLabel, []],
+      ['extra3', extra3FieldLabel, []],
+    ] as [SheetFieldKey, string, string[]][]
+  ).map(([key, label, aliases]) => ({ key, names: [...new Set([label, ...aliases].filter(Boolean))] }));
+
+  /** Memo gains a line; the other fields take the spoken value. */
+  const setVoiceField = (key: SheetFieldKey, value: string) => {
+    if (key === 'title') {
+      titleTouchedRef.current = true;
+      setTitle(value);
+    } else if (key === 'place') {
+      placeTouchedRef.current = true;
+      setPlaceLabel(value || null);
+    } else if (key === 'memo') {
+      memoTouchedRef.current = true;
+      setMemo((prev) => (value && prev.trim() ? `${prev.trim()}\n${value}` : value));
+    } else {
+      const slot = key === 'extra1' ? 1 : key === 'extra2' ? 2 : 3;
+      if (slot > extraSlotCount) commitExtraSlotCount(slot);
+      (key === 'extra1' ? setExtra1 : key === 'extra2' ? setExtra2 : setExtra3)(value);
+    }
+  };
+
   return (
     <>
     <Modal visible={visible} animationType="slide" transparent onRequestClose={handleSaveSheetBack}>
@@ -2281,6 +2324,18 @@ export function StampSaveModal({
             <Text style={styles.heading}>
               {isEdit ? '스탬프 수정' : isFollowUpCreate ? '이음 스탬프 저장' : '스탬프 저장'}
             </Text>
+
+            {voice && visible ? (
+              <VoiceSaveSheetBar
+                fields={voiceFields}
+                target={voiceTarget}
+                onTargetChange={setVoiceTarget}
+                onFill={setVoiceField}
+                onClear={(key) => setVoiceField(key, '')}
+                onSave={() => void handleSave()}
+                onDiscard={onClose}
+              />
+            ) : null}
 
             {isEdit && (onRequestFollowUp || onRequestCompare) ? (
               <View style={styles.followLinkRow}>

@@ -219,6 +219,25 @@ export async function updateStampTitles(ids: string[], title: string): Promise<n
   return updated;
 }
 
+/** Adds a line under the memo. Existing text is never replaced. */
+export async function appendStampMemo(id: string, text: string): Promise<boolean> {
+  const line = text.trim();
+  if (!line) {
+    return false;
+  }
+  const db = await getDatabase();
+  const result = await db.runAsync(
+    `UPDATE stamps
+     SET memo = CASE WHEN TRIM(memo) = '' THEN ? ELSE memo || char(10) || ? END, updated_at = ?
+     WHERE id = ? AND deleted_at IS NULL`,
+    line,
+    line,
+    Date.now(),
+    id,
+  );
+  return result.changes > 0;
+}
+
 export async function countFollowLinkChildren(rootId: string): Promise<number> {
   const id = normalizeParentId(rootId) ?? rootId.trim();
   if (!id) {

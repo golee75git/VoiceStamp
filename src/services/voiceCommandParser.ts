@@ -3,11 +3,14 @@
  * A command runs only when the whole utterance matches, so ordinary talk is ignored.
  */
 export type VoiceCommand =
-  | { action: 'CAPTURE' }
-  | { action: 'CAPTURE_WITH_SITE'; siteName: string }
+  /** quick: save at once; otherwise the save sheet opens. */
+  | { action: 'CAPTURE'; quick: boolean }
+  | { action: 'CAPTURE_WITH_SITE'; siteName: string; quick: boolean }
   | { action: 'SET_SITE'; siteName: string }
   | { action: 'DESCRIPTION'; text: string }
   | { action: 'CATEGORY' }
+  | { action: 'SHOW_LAST' }
+  | { action: 'CLOSE_PHOTO' }
   | { action: 'END_SITE' }
   | { action: 'SHOW_SITE' }
   | { action: 'STOP' }
@@ -19,6 +22,11 @@ export function normalizeUtterance(raw: string): string {
     .replace(/[.,!?~…"'。]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** 「전기 가운뎃점 통신」 → 「전기·통신」. 「중점」 alone is left, it is an ordinary word. */
+export function spokenMarks(text: string): string {
+  return text.replace(/\s*(?:가운뎃|가운데|가운댓)\s*점\s*/g, '·');
 }
 
 export function compactText(text: string): string {
@@ -82,8 +90,10 @@ export function parseVoiceCommand(text: string): VoiceCommand {
   if (!text) return unknown;
 
   // Description first: words like 「촬영」 inside it must not take a photo.
+  const into = /^(?:설명|메모|내용)\s*(?:에다가|에다|에)\s+(.+?)\s*(?:(?:이)?라고\s*)?(?:넣어|적어|써|추가해|입력해|기록해)\s*(?:줘|주세요)?$/.exec(text);
+  if (into) return { action: 'DESCRIPTION', text: spokenMarks(into[1].trim()) };
   const description = /^(?:설명|메모|내용)\s*(?:추가|입력)\s*(.*)$/.exec(text);
-  if (description) return { action: 'DESCRIPTION', text: description[1].trim() };
+  if (description) return { action: 'DESCRIPTION', text: spokenMarks(description[1].trim()) };
 
   const value = compactText(text);
   if (/(찍지(마|말)|촬영(하지)?(마|말))/.test(value) || /^취소(해|해줘|해주세요)?$/.test(value)) {
@@ -102,21 +112,77 @@ export function parseVoiceCommand(text: string): VoiceCommand {
   ) {
     return { action: 'CATEGORY' };
   }
-  const verb = '(찍어|찍어줘|찍어주세요|찍어라|찰칵|촬영|촬영해|촬영해줘|촬영해주세요|촬영하자)';
+  if (
+    /^(방금|방금전|조금전|좀전|아까|이전|직전|마지막)(에)?(찍은|찍었던)?(사진|것|거)(을|좀)?(보여|보여줘|보여주고|보여주세요|불러|불러줘|불러와|불러와줘|불러주세요|보기|확인)(해|해줘)?$/.test(value)
+  ) {
+    return { action: 'SHOW_LAST' };
+  }
+  if (/^(사진)?(닫아|닫아줘|닫아주세요|닫기|그만보기)$/.test(value)) return { action: 'CLOSE_PHOTO' };
+  const verb = '(찍고|찍어|찍어줘|찍어주세요|찍어라|찰칵|촬영|촬영해|촬영해줘|촬영해주세요|촬영하자)';
   if (
     new RegExp(`^(사진(을)?)?((한장|하나)더(만)?)?(사진(을)?)?${verb}$`).test(value) ||
     /^(한장|하나)더(만)?(요)?$/.test(value)
   ) {
-    return { action: 'CAPTURE' };
+    return { action: 'CAPTURE', quick: /(한장|하나)더/.test(value) };
   }
 
   for (const pattern of CAPTURE_WITH_SITE) {
     const siteName = siteFrom(pattern.exec(text));
-    if (siteName) return { action: 'CAPTURE_WITH_SITE', siteName };
+    if (siteName) return { action: 'CAPTURE_WITH_SITE', siteName, quick: /저장|넣어/.test(value) };
   }
   for (const pattern of SET_SITE) {
     const siteName = siteFrom(pattern.exec(text));
     if (siteName) return { action: 'SET_SITE', siteName };
   }
   return unknown;
+}
+
+export type SheetFieldKey = 'title' | 'place' | 'memo' | 'extra1' | 'extra2' | 'extra3';
+export type SheetField = { key: SheetFieldKey; names: string[] };
+
+export type SheetCommand =
+  | { type: 'save' }
+  | { type: 'discard' }
+  | { type: 'field'; key: SheetFieldKey; value: string }
+  | { type: 'target'; key: SheetFieldKey }
+  | { type: 'clear'; key: SheetFieldKey }
+  | { type: 'unknown' };
+
+/** Text after a field name, or null. The name must end at a space, a particle, or the end. */
+function afterFieldName(text: string, name: string): string | null {
+  const wanted = compactText(name).replace(/[·ㆍ・]/g, '');
+  if (!wanted) return null;
+  let matched = 0;
+  let index = 0;
+  while (index < text.length && matched < wanted.length) {
+    if (!/[ ·ㆍ・]/.test(text[index])) {
+      if (text[index] !== wanted[matched]) return null;
+      matched += 1;
+    }
+    index += 1;
+  }
+  if (matched < wanted.length) return null;
+  const rest = text.slice(index);
+  const bounded = /^(?:\s*(?:란에|에다가|에다|에는|에|은|는|을|를))?(?=\s|$)/.exec(rest);
+  return bounded ? rest.slice(bounded[0].length).trim() : null;
+}
+
+/** `text` must already be normalized. Longer field names are tried first. */
+export function parseSheetCommand(text: string, fields: SheetField[]): SheetCommand {
+  const value = compactText(text);
+  if (/^(저장|저장해|저장해줘|저장해주세요|저장하기|완료)$/.test(value)) return { type: 'save' };
+  if (/^(취소|취소해|취소해줘|버려|버려줘|다시찍어|다시찍어줘|다시촬영)$/.test(value)) {
+    return { type: 'discard' };
+  }
+  const names = fields
+    .flatMap((field) => field.names.map((name) => ({ key: field.key, name })))
+    .sort((a, b) => compactText(b.name).length - compactText(a.name).length);
+  for (const { key, name } of names) {
+    let rest = afterFieldName(text, name);
+    if (rest === null) continue;
+    if (/^(지워|지워줘|삭제|삭제해|삭제해줘)$/.test(compactText(rest))) return { type: 'clear', key };
+    rest = rest.replace(/\s*(?:(?:이)?라고\s*)?(?:넣어|적어|써|추가해|입력해|기록해)\s*(?:줘|주세요)?$/, '').trim();
+    return rest ? { type: 'field', key, value: spokenMarks(rest) } : { type: 'target', key };
+  }
+  return { type: 'unknown' };
 }

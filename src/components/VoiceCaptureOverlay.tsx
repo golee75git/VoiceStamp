@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Image,
   Modal,
   Pressable,
   StyleSheet,
@@ -18,14 +19,17 @@ import {
   formatStampGroupName,
   normalizeStampGroupName,
   refreshStampGroupDate,
+  resolveImageUri,
 } from '../services/fileService';
 import { getCurrentSiteName, setCurrentSiteName } from '../services/settingsService';
 import { getActiveStampFieldTemplateStatus } from '../services/stampFieldTemplates';
 import { listKnownStampGroupFolders } from '../services/stampFolderService';
-import { listStamps } from '../services/stampRepository';
+import { appendStampMemo, getStampById, listStamps } from '../services/stampRepository';
 import {
   DEFAULT_WAKE_WORD,
   getWakeWordSetting,
+  listVoiceSites,
+  rememberVoiceSite,
   setWakeWordSetting,
   WAKE_WORD_MAX,
   type WakeWordSetting,
@@ -35,18 +39,23 @@ import {
   normalizeUtterance,
   parseConfirm,
   parseVoiceCommand,
+  spokenMarks,
   stripWakeWord,
 } from '../services/voiceCommandParser';
 import { matchSite, tidySiteName } from '../services/voiceSiteMatch';
 
 const REPEAT_BLOCK_MS = 2000;
+/** After 「설명 추가」 alone, the next sentence is the description. */
+const DESCRIPTION_WAIT_MS = 20000;
 
-type PendingSite = { candidates: string[]; spoken: string; capture: boolean };
+type PendingSite = { candidates: string[]; spoken: string; capture: { quick: boolean } | null };
 
 type Props = {
-  /** Takes and saves one photo. False when nothing was saved. */
-  onCapture: () => Promise<boolean>;
+  /** Takes one photo. review opens the save sheet, otherwise it is saved at once. */
+  onCapture: (review: boolean) => Promise<boolean>;
   onSiteChanged: () => void;
+  /** Photo taken on this camera screen, or null before the first one. */
+  getLastStampId: () => string | null;
   onExit: () => void;
 };
 
@@ -70,10 +79,15 @@ async function readSiteState(): Promise<{ site: string; count: number }> {
 
 async function listKnownSites(): Promise<string[]> {
   const groups = await listKnownStampGroupFolders();
-  return [...new Set(groups.map(siteFromGroup).filter(Boolean))];
+  return [...new Set([...groups.map(siteFromGroup), ...(await listVoiceSites())].filter(Boolean))];
 }
 
-export function VoiceCaptureOverlay({ onCapture, onSiteChanged, onExit }: Props) {
+export function VoiceCaptureOverlay({
+  onCapture,
+  onSiteChanged,
+  getLastStampId,
+  onExit,
+}: Props) {
   useKeepAwake();
   const [site, setSite] = useState('');
   const [count, setCount] = useState(0);
@@ -89,7 +103,23 @@ export function VoiceCaptureOverlay({ onCapture, onSiteChanged, onExit }: Props)
   wakeRef.current = wake;
   const busyRef = useRef(false);
   const lastRef = useRef({ key: '', at: 0 });
+  /** One sentence said while another command was still running. */
+  const queuedRef = useRef<string | null>(null);
+  const handleRef = useRef<(raw: string) => boolean>(() => false);
+  useEffect(
+    () => () => {
+      // Nothing held back may run after this screen is gone.
+      queuedRef.current = null;
+      handleRef.current = () => false;
+    },
+    [],
+  );
   const pulse = useRef(new Animated.Value(1)).current;
+  const [photo, setPhoto] = useState<{ id: string; uri: string; memo: string } | null>(null);
+  const photoRef = useRef(photo);
+  photoRef.current = photo;
+  const [dictating, setDictating] = useState(false);
+  const dictationRef = useRef<{ stampId: string; timer: ReturnType<typeof setTimeout> } | null>(null);
 
   const refresh = useCallback(async () => {
     const state = await readSiteState();
@@ -106,26 +136,60 @@ export function VoiceCaptureOverlay({ onCapture, onSiteChanged, onExit }: Props)
     });
   }, [refresh]);
 
-  const capture = useCallback(async () => {
-    setMessage('촬영·저장 중…');
-    if (!(await onCapture())) {
+  const endDictation = useCallback((text?: string) => {
+    if (dictationRef.current) clearTimeout(dictationRef.current.timer);
+    dictationRef.current = null;
+    setDictating(false);
+    if (text) setMessage(text);
+  }, []);
+
+  useEffect(() => () => endDictation(), [endDictation]);
+
+  const addDescription = useCallback(async (stampId: string, text: string) => {
+    if (!(await appendStampMemo(stampId, text))) {
+      setMessage('설명을 저장하지 못했습니다.');
+      return;
+    }
+    const updated = await getStampById(stampId);
+    setPhoto((shown) => (updated && shown?.id === stampId ? { ...shown, memo: updated.memo } : shown));
+    Vibration.vibrate(80);
+    setMessage(`설명을 저장했습니다: ${text}`);
+  }, []);
+
+  const showLastPhoto = useCallback(async () => {
+    const id = getLastStampId() ?? (await listStamps())[0]?.id;
+    const stamp = id ? await getStampById(id) : null;
+    if (!stamp || stamp.deletedAt) {
+      setMessage('보여줄 사진이 없습니다.');
+      return;
+    }
+    setPhoto({ id: stamp.id, uri: resolveImageUri(stamp.imagePath), memo: stamp.memo });
+    setMessage('「닫아」라고 말하면 닫습니다.');
+  }, [getLastStampId]);
+
+  const capture = useCallback(async (quick: boolean) => {
+    setPhoto(null);
+    setMessage(quick ? '촬영·저장 중…' : '촬영 중…');
+    if (!(await onCapture(!quick))) {
       setMessage('저장하지 못했습니다. 다시 말해 주세요.');
       Vibration.vibrate([0, 200, 100, 200]);
       return;
     }
     Vibration.vibrate(80);
+    if (!quick) return; // The save sheet takes over.
     const state = await refresh();
     setMessage(`${state.site || '미분류'}에 저장 · ${state.count}번째`);
   }, [onCapture, refresh]);
 
   const applySite = useCallback(
-    async (name: string, thenCapture: boolean) => {
+    async (name: string, thenCapture: { quick: boolean } | null) => {
       await setCurrentSiteName(formatStampGroupName(Date.now(), name));
+      await rememberVoiceSite(name);
       onSiteChanged();
       const state = await refresh();
       setMessage(`${state.site}(으)로 설정했습니다.`);
       Vibration.vibrate(40);
-      if (thenCapture) await capture();
+      if (thenCapture) await capture(thenCapture.quick);
     },
     [capture, onSiteChanged, refresh],
   );
@@ -157,11 +221,11 @@ export function VoiceCaptureOverlay({ onCapture, onSiteChanged, onExit }: Props)
       const command = parseVoiceCommand(text);
       switch (command.action) {
         case 'CAPTURE':
-          await capture();
+          await capture(command.quick);
           return;
         case 'SET_SITE':
         case 'CAPTURE_WITH_SITE': {
-          const thenCapture = command.action === 'CAPTURE_WITH_SITE';
+          const thenCapture = command.action === 'CAPTURE_WITH_SITE' ? { quick: command.quick } : null;
           const match = matchSite(command.siteName, await listKnownSites());
           if (match.kind === 'exact') {
             await applySite(match.name, thenCapture);
@@ -200,20 +264,67 @@ export function VoiceCaptureOverlay({ onCapture, onSiteChanged, onExit }: Props)
         case 'CANCEL':
           setMessage('취소했습니다.');
           return;
-        case 'DESCRIPTION':
+        case 'DESCRIPTION': {
+          // The photo on screen comes first: it is what the user is looking at.
+          const stampId = photoRef.current?.id ?? getLastStampId();
+          if (!stampId) {
+            setMessage('먼저 사진을 찍어 주세요.');
+            return;
+          }
+          if (command.text) {
+            await addDescription(stampId, command.text);
+            return;
+          }
+          endDictation();
+          dictationRef.current = {
+            stampId,
+            timer: setTimeout(() => endDictation('설명 입력을 마쳤습니다.'), DESCRIPTION_WAIT_MS),
+          };
+          setDictating(true);
+          setMessage('설명을 말씀하세요. 「취소」로 그만둡니다.');
+          Vibration.vibrate(40);
+          return;
+        }
+        case 'SHOW_LAST':
+          await showLastPhoto();
+          return;
+        case 'CLOSE_PHOTO':
+          setPhoto(null);
+          return;
         case 'CATEGORY':
-          setMessage('설명·촬영 구분 명령은 다음 버전에서 지원합니다.');
+          setMessage('촬영 구분 명령은 다음 버전에서 지원합니다.');
           return;
         default:
           setMessage('알아듣지 못했습니다.');
       }
     },
-    [applySite, capture, onExit, onSiteChanged, refresh],
+    [
+      addDescription,
+      applySite,
+      capture,
+      endDictation,
+      getLastStampId,
+      onExit,
+      onSiteChanged,
+      refresh,
+      showLastPhoto,
+    ],
   );
 
   const handleUtterance = useCallback(
     (raw: string): boolean => {
       let text = normalizeUtterance(raw);
+      // Description mode: the whole sentence is text, even if it says 「촬영」.
+      const dictation = dictationRef.current;
+      if (dictation && text) {
+        if (/^취소(해|해줘)?$/.test(compactText(text))) {
+          endDictation('설명 입력을 취소했습니다.');
+          return true;
+        }
+        endDictation();
+        void addDescription(dictation.stampId, spokenMarks(text)).catch(() => setMessage('설명을 저장하지 못했습니다.'));
+        return true;
+      }
       const waiting = pendingRef.current;
       if (waiting) {
         const answer = parseConfirm(text);
@@ -243,7 +354,13 @@ export function VoiceCaptureOverlay({ onCapture, onSiteChanged, onExit }: Props)
       // One command at a time, and the same sentence twice in a row runs once.
       const key = compactText(text);
       const now = Date.now();
-      if (busyRef.current) return true;
+      if (busyRef.current) {
+        if (lastRef.current.key !== key) {
+          queuedRef.current = raw;
+          setMessage('저장이 끝나면 이어서 처리합니다.');
+        }
+        return true;
+      }
       if (lastRef.current.key === key && now - lastRef.current.at < REPEAT_BLOCK_MS) return true;
       lastRef.current = { key, at: now };
       busyRef.current = true;
@@ -254,11 +371,17 @@ export function VoiceCaptureOverlay({ onCapture, onSiteChanged, onExit }: Props)
         .finally(() => {
           busyRef.current = false;
           lastRef.current = { key, at: Date.now() };
+          const next = queuedRef.current;
+          queuedRef.current = null;
+          // A moment later, so the screen has the state the finished command left.
+          if (next) setTimeout(() => handleRef.current(next), 300);
         });
       return true;
     },
-    [cancelPending, chooseSite, run],
+    [addDescription, cancelPending, chooseSite, endDictation, run],
   );
+
+  handleRef.current = handleUtterance;
 
   const { status, heard, notice, pushToTalk, resume } = useVoiceCaptureSession({
     contextualStrings: ['찍어', '사진 찍어', '현장 시작', '현장 종료', wake.word],
@@ -314,6 +437,24 @@ export function VoiceCaptureOverlay({ onCapture, onSiteChanged, onExit }: Props)
       <Text style={styles.message} accessibilityLiveRegion="polite">
         {notice ?? message}
       </Text>
+
+      {dictating ? (
+        <View style={styles.buttons}>
+          <Pressable style={styles.button} onPress={() => endDictation('설명 입력을 취소했습니다.')}>
+            <Text style={styles.buttonText}>설명 취소</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {photo ? (
+        <View style={styles.photoBox}>
+          <Image source={{ uri: photo.uri }} style={styles.photo} resizeMode="contain" />
+          {photo.memo ? <Text style={styles.sub}>{photo.memo}</Text> : null}
+          <Pressable style={styles.button} onPress={() => setPhoto(null)}>
+            <Text style={styles.buttonText}>사진 닫기</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {pending ? (
         <View style={styles.buttons}>
@@ -408,6 +549,8 @@ const styles = StyleSheet.create({
   site: { flex: 1, textAlign: 'right', color: '#fff', fontSize: 17, fontWeight: '800' },
   sub: { color: '#94a3b8', fontSize: 12 },
   message: { color: '#fde68a', fontSize: 15, fontWeight: '700' },
+  photoBox: { gap: 6, alignItems: 'center' },
+  photo: { width: '100%', height: 300 },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   button: {
     paddingHorizontal: 12,

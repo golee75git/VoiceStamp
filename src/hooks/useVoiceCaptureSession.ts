@@ -208,7 +208,8 @@ export function useVoiceCaptureSession({ contextualStrings, onUtterance }: Optio
   }, [armIdleStop, begin]);
 
   useEffect(() => {
-    resume();
+    // A moment later: the screen that just closed may still be stopping the recognizer.
+    restartTimerRef.current = setTimeout(resume, RESTART_DELAY_MS);
     const subscription = AppState.addEventListener('change', (next) => {
       if (next === 'active') {
         if (keepListeningRef.current) begin(true);

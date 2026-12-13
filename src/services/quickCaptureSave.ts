@@ -37,6 +37,8 @@ type QuickCaptureSaveInput = {
   sourceUrl?: string | null;
   /** EXIF shutter instant when the capture step already read it. */
   takenAt?: number | null;
+  /** Reports the id of the stamp just stored. */
+  onStampSaved?: (stampId: string) => void;
 };
 
 async function resolveQuickCaptureLocation(reuseLocation?: QuickCaptureLocation): Promise<{
@@ -132,7 +134,7 @@ export async function saveQuickCapture(
   const floor = resolveStampFloor(pickerMode, lastFloor, placeLabel, siteName);
 
   await setCurrentSiteName(siteName);
-  await saveStamp({
+  const stamp = await saveStamp({
     tempImageUri: input.tempImageUri,
     title,
     memo: '',
@@ -145,6 +147,7 @@ export async function saveQuickCapture(
     takenAt: input.takenAt ?? null,
     captureForExport: input.captureForExport,
   });
+  input.onStampSaved?.(stamp.id);
 
   if (latitude != null && longitude != null && placeLabel) {
     await setLastCapturePlaceCache({
