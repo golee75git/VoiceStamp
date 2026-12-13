@@ -40,6 +40,8 @@ import {
 import {
   subscribeProjectUploadFeedback,
 } from '../services/projectUploadFeedback';
+import { ensureVoiceCaptureReady } from '../hooks/useVoiceCaptureSession';
+import { VoiceCaptureOverlay } from './VoiceCaptureOverlay';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const listIcon = require('../../assets/list-icon.png');
@@ -141,6 +143,9 @@ export function CameraScreen({
   const [hrefLocked, setHrefLocked] = useState(false);
   const [saveSeedSourceUrl, setSaveSeedSourceUrl] = useState<string | null>(null);
   const previewHrefRef = useRef<string | null>(null);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const voiceStartingRef = useRef(false);
+  const shutterLockRef = useRef(false);
   const inAppCapturingRef = useRef(false);
   const hrefLockedRef = useRef(false);
   const reuseLocationRef = useRef<QuickCaptureLocation | null>(null);
@@ -353,6 +358,7 @@ export function CameraScreen({
   }, [isWeb]);
 
   const openSaveModal = useCallback((uri: string, seedSourceUrl?: string | null, shotAt?: number | null) => {
+    setVoiceOn(false);
     setInAppCameraMode(null);
     setInAppCameraReady(false);
     setSaveSeedSourceUrl(seedSourceUrl ?? null);
@@ -476,6 +482,7 @@ export function CameraScreen({
   );
 
   const exitInAppCamera = useCallback(() => {
+    setVoiceOn(false);
     setInAppCameraMode(null);
     setInAppCameraReady(false);
     setZoomPreset(1);
@@ -571,10 +578,18 @@ export function CameraScreen({
     }
   }, [previewOpenHref]);
 
-  const handleInAppShutter = useCallback(async () => {
-    if (!cameraRef.current || inAppCapturing || !inAppCameraReady || cameraBusy || !inAppCameraMode) {
-      return;
+  const handleInAppShutter = useCallback(async (): Promise<boolean> => {
+    if (
+      !cameraRef.current ||
+      shutterLockRef.current ||
+      inAppCapturing ||
+      !inAppCameraReady ||
+      cameraBusy ||
+      !inAppCameraMode
+    ) {
+      return false;
     }
+    shutterLockRef.current = true;
 
     const seedHref = previewOpenHref ?? previewHrefRef.current ?? null;
     previewHrefRef.current = seedHref;
@@ -597,7 +612,7 @@ export function CameraScreen({
         if (seedHref) {
           setPreviewOpenHref(seedHref);
         }
-        return;
+        return false;
       }
 
       if (inAppCameraMode === 'single') {
@@ -606,28 +621,41 @@ export function CameraScreen({
         previewHrefRef.current = null;
         const shotAt = readShotEpochFromExif(photo.exif as Record<string, unknown> | null | undefined);
         await handleCapturedUri(photo.uri, seedHref, shotAt);
-        return;
+        return false;
       }
 
       const shotAt = readShotEpochFromExif(photo.exif as Record<string, unknown> | null | undefined);
-      const savedLocation = await saveQuickCapture({
-        tempImageUri: photo.uri,
-        takenAt: shotAt,
-        captureForExport: captureStampForExport,
-        reuseLocation: reuseLocationRef.current ?? undefined,
-        sourceUrl: seedHref || undefined,
-      });
+      let savedLocation: QuickCaptureLocation | null;
+      try {
+        savedLocation = await saveQuickCapture({
+          tempImageUri: photo.uri,
+          takenAt: shotAt,
+          captureForExport: captureStampForExport,
+          reuseLocation: reuseLocationRef.current ?? undefined,
+          sourceUrl: seedHref || undefined,
+        });
+      } catch (error) {
+        if (!voiceOn) {
+          throw error;
+        }
+        handleCameraError(error);
+        openSaveModal(photo.uri, seedHref, shotAt);
+        return false;
+      }
       previewHrefRef.current = null;
       if (savedLocation) {
         reuseLocationRef.current = savedLocation;
       }
       onSaved();
+      return true;
     } catch (error) {
       if (seedHref) {
         setPreviewOpenHref(seedHref);
       }
       handleCameraError(error);
+      return false;
     } finally {
+      shutterLockRef.current = false;
       setInAppCapturing(false);
       setCameraBusy(false);
       setBusyHint(null);
@@ -641,9 +669,48 @@ export function CameraScreen({
     inAppCameraReady,
     inAppCapturing,
     onSaved,
+    openSaveModal,
     previewOpenHref,
     startLocationWarmup,
+    voiceOn,
   ]);
+
+  const startVoiceCapture = useCallback(async () => {
+    if (voiceStartingRef.current || cameraBusy || modalVisible || actionSheetVisibleRef.current) {
+      return;
+    }
+    voiceStartingRef.current = true;
+    try {
+      if (!permission?.granted && !(await requestPermission()).granted) {
+        return;
+      }
+      if (!(await ensureVoiceCaptureReady())) {
+        return;
+      }
+      startLocationWarmup();
+      if (inAppCameraMode === null) {
+        setInAppCameraReady(false);
+      }
+      setInAppCameraMode('continuous');
+      setVoiceOn(true);
+    } catch (error) {
+      handleCameraError(error);
+    } finally {
+      voiceStartingRef.current = false;
+    }
+  }, [
+    cameraBusy,
+    handleCameraError,
+    inAppCameraMode,
+    modalVisible,
+    permission?.granted,
+    requestPermission,
+    startLocationWarmup,
+  ]);
+
+  const handleVoiceSiteChanged = useCallback(() => {
+    reuseLocationRef.current = null;
+  }, []);
 
   const openSystemCamera = useCallback(async () => {
     if (
@@ -934,14 +1001,22 @@ export function CameraScreen({
           onZoomChange={(_zoom, preset) => setZoomPreset(preset)}
         />
 
-        <View style={styles.inAppTopBar}>
-          <Text style={styles.inAppTitle}>{isContinuous ? '연속 촬영' : '사진 촬영'}</Text>
-          <Text style={styles.inAppHint}>
-            {isContinuous
-              ? '전·후면 · 1x·3x·5x · 핀치·더블탭 · 셔터 → 저장 · 완료로 종료'
-              : '전·후면 · 1x·3x·5x · 핀치·더블탭 · 셔터 → 확인 · 취소로 돌아가기'}
-          </Text>
-        </View>
+        {voiceOn ? (
+          <VoiceCaptureOverlay
+            onCapture={handleInAppShutter}
+            onSiteChanged={handleVoiceSiteChanged}
+            onExit={exitInAppCamera}
+          />
+        ) : (
+          <View style={styles.inAppTopBar}>
+            <Text style={styles.inAppTitle}>{isContinuous ? '연속 촬영' : '사진 촬영'}</Text>
+            <Text style={styles.inAppHint}>
+              {isContinuous
+                ? '전·후면 · 1x·3x·5x · 핀치·더블탭 · 셔터 → 저장 · 완료로 종료'
+                : '전·후면 · 1x·3x·5x · 핀치·더블탭 · 셔터 → 확인 · 취소로 돌아가기'}
+            </Text>
+          </View>
+        )}
 
         <View
           style={[
@@ -985,6 +1060,17 @@ export function CameraScreen({
               );
             })}
           </View>
+          {!voiceOn && Platform.OS === 'android' ? (
+            <Pressable
+              style={styles.voiceToggle}
+              onPress={() => void startVoiceCapture()}
+              disabled={cameraBusy || inAppCapturing}
+              accessibilityRole="button"
+              accessibilityLabel="음성 촬영 켜기"
+            >
+              <Text style={styles.voiceToggleText}>음성 촬영</Text>
+            </Pressable>
+          ) : null}
           <View style={styles.inAppShutterRow}>
             <Pressable
               style={styles.inAppFlipButton}
@@ -1105,6 +1191,17 @@ export function CameraScreen({
             >
               {collectJoinName}
             </Text>
+          </Pressable>
+        ) : null}
+        {Platform.OS === 'android' ? (
+          <Pressable
+            style={styles.voiceToggle}
+            onPress={() => void startVoiceCapture()}
+            disabled={cameraBusy || actionSheetVisible}
+            accessibilityRole="button"
+            accessibilityLabel="음성 촬영 켜기"
+          >
+            <Text style={styles.voiceToggleText}>음성 촬영</Text>
           </Pressable>
         ) : null}
         <Pressable
@@ -1302,6 +1399,18 @@ const styles = StyleSheet.create({
   launcherImage: {
     width: '100%',
     height: '100%',
+  },
+  voiceToggle: {
+    alignSelf: 'center',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: '#1d4ed8',
+  },
+  voiceToggleText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '800',
   },
   launchCaptureButton: {
     width: 76,
