@@ -81,7 +81,12 @@ async function saveViaNativeDisplayName(
   try {
     const asciiUri = await copyToAsciiGalleryCache(localUri);
     return await saveImageWithDisplayName(asciiUri, displayName, albumName);
-  } catch {
+  } catch (e) {
+    console.warn(
+      '[galleryService] saveViaNativeDisplayName failed',
+      displayName,
+      e instanceof Error ? e.message : e,
+    );
     return null;
   }
 }
@@ -108,7 +113,12 @@ async function saveToGalleryAlbumFallback(
     const album = await Album.create(albumName, [asset], true);
     await setGalleryAlbumId(albumName, album.id);
     return asset.id;
-  } catch {
+  } catch (e) {
+    console.warn(
+      '[galleryService] saveToGalleryAlbumFallback failed',
+      albumName,
+      e instanceof Error ? e.message : e,
+    );
     return null;
   }
 }
@@ -145,12 +155,21 @@ export async function saveStampPhotoToGallery(
 
   try {
     return await saveToGalleryAlbum(localFileUri, album, preferredFileName);
-  } catch {
+  } catch (e) {
+    console.warn(
+      '[galleryService] saveToGalleryAlbum failed, trying no-album fallback',
+      album,
+      e instanceof Error ? e.message : e,
+    );
     try {
       const fileUri = await copyToAsciiGalleryCacheWithName(localFileUri, preferredFileName);
       const asset = await Asset.create(fileUri);
       return asset.id;
-    } catch {
+    } catch (e2) {
+      console.warn(
+        '[galleryService] no-album fallback failed',
+        e2 instanceof Error ? e2.message : e2,
+      );
       return null;
     }
   }
