@@ -13,6 +13,7 @@ import type {
   OpenSourceLicenseEntry,
   OpenSourceLicensesDocument,
 } from '../types/openSourceLicenses';
+import { skinned } from '../services/skin';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const openSourceDocument = require('../../assets/open_source_licenses.json') as OpenSourceLicensesDocument;
@@ -173,7 +174,7 @@ export function OpenSourceLicensesScreen({ onBack }: OpenSourceLicensesScreenPro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f3f4f6',
@@ -366,4 +367,4 @@ const styles = StyleSheet.create({
     color: '#374151',
     fontFamily: 'monospace',
   },
-});
+}));

@@ -18,6 +18,7 @@ import {
   takePendingJoinUrl,
 } from '../services/projectJoinLink';
 import { askSaveSheetLeave } from '../services/saveSheetLeaveGate';
+import { getActiveSkin } from '../services/skin';
 
 type Screen = 'camera' | 'list' | 'settings' | 'trash' | 'ossLicenses' | 'projectCollect';
 type SettingsReturn = 'camera' | 'list';
@@ -148,8 +149,12 @@ export function MainScreen({
     );
   }
 
+  // Screens without their own background show the skin colour.
+  const skin = getActiveSkin();
+  const skinBack = skin && screen !== 'camera' ? { backgroundColor: skin.bg } : null;
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, skinBack]}>
       <StatusBar style="light" />
       {screen === 'camera' ? (
         <CameraScreen

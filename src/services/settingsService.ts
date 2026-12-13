@@ -39,6 +39,7 @@ import {
   FIELD_LABEL_MAX_LENGTH,
   sanitizeFieldLabel,
 } from './fieldLabels';
+import { setActiveSkin } from './skin';
 
 const STAMPS_FOLDER_KEY = 'stamps_folder';
 const PDF_PHOTOS_PER_PAGE_KEY = 'pdf_photos_per_page';
@@ -116,7 +117,7 @@ export const DEFAULT_EXPORT_FOOTER_DATETIME = true;
 export const DEFAULT_PDF_FILENAME_INCLUDE_DATETIME = true;
 export const DEFAULT_CAMERA_HAND = 'right' as const;
 export const DEFAULT_CAMERA_HOME_BG: CameraHomeBg = 'mainint';
-export const CAMERA_HOME_BG_OPTIONS: CameraHomeBg[] = ['mainint', 'mainint1'];
+export const CAMERA_HOME_BG_OPTIONS: CameraHomeBg[] = ['mainint', 'mainint1', 'postmark', 'ripple', 'fieldlog', 'radio', 'trail'];
 export const DEFAULT_STAMP_TEXT_LAYOUT = 'caption' as const;
 export const DEFAULT_STAMP_TEXT_SIZE = 'medium' as const;
 /** Cleaner list cards by default: title + date only. */
@@ -178,7 +179,10 @@ export type TextAlign = 'left' | 'center' | 'right';
 export type StampTextSize = 'small' | 'medium' | 'large';
 export type CameraHand = 'left' | 'right';
 /** Pre-capture launcher splash art (bundled assets only). */
-export type CameraHomeBg = 'mainint' | 'mainint1';
+export type ImageHomeBg = 'mainint' | 'mainint1';
+/** Full home layouts drawn in code (no splash image). */
+export type ThemeHomeBg = 'postmark' | 'ripple' | 'fieldlog' | 'radio' | 'trail';
+export type CameraHomeBg = ImageHomeBg | ThemeHomeBg;
 export type StampTextLayout = 'caption' | 'watermark';
 export type WatermarkStyle =
   | 'solid_dark'
@@ -860,6 +864,7 @@ export async function saveSettingsForScreen(
 
   setFloorDisplayModeCache(next.floorDisplayMode);
   setTitleDatetimeModeCache(next.titleDatetimeMode);
+  setActiveSkin(next.cameraHomeBg);
   return next;
 }
 
@@ -1016,11 +1021,24 @@ export function sanitizeCameraHand(value: string): CameraHand {
 }
 
 export function sanitizeCameraHomeBg(value: string): CameraHomeBg {
-  return value === 'mainint1' ? 'mainint1' : 'mainint';
+  return CAMERA_HOME_BG_OPTIONS.find((option) => option === value) ?? 'mainint';
+}
+
+export function isThemeHomeBg(bg: CameraHomeBg): bg is ThemeHomeBg {
+  return bg !== 'mainint' && bg !== 'mainint1';
 }
 
 export function cameraHomeBgLabel(bg: CameraHomeBg): string {
-  return bg === 'mainint1' ? '스타일 2' : '기본';
+  const labels: Record<CameraHomeBg, string> = {
+    mainint: '기본',
+    mainint1: '스타일 2',
+    postmark: '소인',
+    ripple: '목소리 파문',
+    fieldlog: '현장 일지',
+    radio: '현장 무전기',
+    trail: '하루 궤적',
+  };
+  return labels[bg];
 }
 
 /** Launcher fill behind the home key visual. */
@@ -1047,11 +1065,14 @@ export async function getCameraHomeBg(): Promise<CameraHomeBg> {
   if (!value) {
     return DEFAULT_CAMERA_HOME_BG;
   }
-  return sanitizeCameraHomeBg(value);
+  const bg = sanitizeCameraHomeBg(value);
+  setActiveSkin(bg);
+  return bg;
 }
 
 export async function setCameraHomeBg(bg: CameraHomeBg): Promise<CameraHomeBg> {
   const safe = sanitizeCameraHomeBg(bg);
+  setActiveSkin(safe);
   await writeSetting(CAMERA_HOME_BG_KEY, safe);
   return safe;
 }

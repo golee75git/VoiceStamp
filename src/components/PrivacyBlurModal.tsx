@@ -22,6 +22,7 @@ import {
   type PrivacyRegion,
   type PrivacyRegionType,
 } from '../services/privacyBlurTypes';
+import { skinned } from '../services/skin';
 
 type PrivacyBlurModalProps = {
   visible: boolean;
@@ -441,7 +442,7 @@ export function PrivacyBlurModal({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: '#0f172a',
@@ -551,4 +552,4 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
   btnDisabled: { opacity: 0.45 },
-});
+}));

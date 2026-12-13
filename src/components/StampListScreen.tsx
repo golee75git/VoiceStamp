@@ -89,6 +89,8 @@ import {
 import type { Stamp } from '../types/stamp';
 import { filterStampsByQuery } from '../utils/stampListSearch';
 import { StampListThumb } from './StampListThumb';
+import { getActiveSkinId, skinned } from '../services/skin';
+import { SKIN_LIST_BUTTONS_HEIGHT, SkinListButtons } from './SkinListButtons';
 
 type StampListScreenProps = {
   onBack: () => void;
@@ -1435,7 +1437,7 @@ export function StampListScreen({
             keyExtractor={(item) => item.id}
             numColumns={numColumns}
             columnWrapperStyle={isGrid ? styles.columnWrapper : undefined}
-            contentContainerStyle={[styles.list, reserveOverlayBar && styles.listWithBottomBar]}
+            contentContainerStyle={[styles.list, reserveOverlayBar && styles.listWithBottomBar, getActiveSkinId() ? { paddingBottom: 75 + SKIN_LIST_BUTTONS_HEIGHT } : null]}
             extraData={`${selecting}:${selectedIds.size}:${templateFilter}:${placeFilter}:${[...selectedIds].join(',')}`}
             initialNumToRender={8}
             maxToRenderPerBatch={6}
@@ -1580,6 +1582,15 @@ export function StampListScreen({
 
       {!selecting ? (
         <View style={styles.bottomBar}>
+          {getActiveSkinId() ? (
+            <SkinListButtons
+              skin={getActiveSkinId()!}
+              busy={albumBusy}
+              onGallery={handlePickFromLibrary}
+              onCapture={onBack}
+            />
+          ) : (
+          <>
           <Pressable
             style={[styles.bottomGalleryButton, albumBusy && styles.bottomButtonDisabled]}
             onPress={handlePickFromLibrary}
@@ -1600,6 +1611,8 @@ export function StampListScreen({
           >
             <Image source={captureButton} style={styles.bottomCapturePillButtonImage} resizeMode="contain" />
           </Pressable>
+          </>
+          )}
         </View>
       ) : selectionCompact ? (
         <View style={styles.exportBottomBar}>
@@ -2017,7 +2030,7 @@ export function StampListScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f9fafb',
@@ -2737,4 +2750,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 15,
   },
-});
+}));

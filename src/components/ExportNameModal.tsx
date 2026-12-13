@@ -14,6 +14,7 @@ import {
 
 import { useSpeechInput } from '../hooks/useSpeechInput';
 import type { CameraHand } from '../services/settingsService';
+import { skinned } from '../services/skin';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const micIcon = require('../../assets/mic-icon.png');
@@ -199,7 +200,7 @@ export function ExportNameModal({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -316,4 +317,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 15,
   },
-});
+}));

@@ -63,3 +63,6 @@ modules/*/android/.gradle/
 modules/*/android/build*/
 # dated APKs built at the repo root (releases/ is not affected)
 /VoiceStamp_*.apk
+
+# local test installer (APK and helper)
+test-install/

@@ -17,6 +17,7 @@ import { listTrashedStamps } from '../services/stampRepository';
 import { emptyTrash, restoreStampFromTrash } from '../services/stampTrash';
 import type { Stamp } from '../types/stamp';
 import { confirmAlert, showAlert } from '../utils/confirmAlert';
+import { skinned } from '../services/skin';
 
 type TrashScreenProps = {
   onBack: () => void;
@@ -187,7 +188,7 @@ export function TrashScreen({ onBack, refreshKey, onChanged }: TrashScreenProps)
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f9fafb',
@@ -296,4 +297,4 @@ const styles = StyleSheet.create({
   busy: {
     marginRight: 12,
   },
-});
+}));

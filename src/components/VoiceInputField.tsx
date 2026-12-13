@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 
 import { FIELD_LABEL_MAX_LENGTH } from '../services/fieldLabels';
 import type { CameraHand, TextAlign } from '../services/settingsService';
+import { skinned } from '../services/skin';
 
 const micIcon = require('../../assets/mic-icon.png');
 
@@ -188,7 +189,7 @@ export function VoiceInputField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   field: {
     gap: 8,
   },
@@ -269,4 +270,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#6b7280',
   },
-});
+}));

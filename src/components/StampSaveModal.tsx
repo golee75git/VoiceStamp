@@ -136,6 +136,7 @@ import {
 } from './SaveSlotSpeechSheet';
 import { VoiceSaveSheetBar } from './VoiceSaveSheetBar';
 import type { SheetField, SheetFieldKey } from '../services/voiceCommandParser';
+import { skinned } from '../services/skin';
 
 /* STAMP_PREVIEW_ZOOM_BADGE: 스탬프 저장·수정 미리보기 확대/수정 안내. 되돌리: require·wrapper·styles·aria 문구 삭제 */
 const zoomEditIcon = require('../../assets/zoom.png');
@@ -3234,7 +3235,7 @@ export function StampSaveModal({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.45)',
@@ -3643,4 +3644,4 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '700',
   },
-});
+}));

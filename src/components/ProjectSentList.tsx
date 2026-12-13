@@ -24,6 +24,7 @@ import { listStamps } from '../services/stampRepository';
 import { moveStampsToTrash } from '../services/stampTrash';
 import { retryProjectUpload } from '../services/projectUploadQueue';
 import type { Stamp } from '../types/stamp';
+import { skinned } from '../services/skin';
 
 type Props = {
   project: Pick<JoinedProjectHistory, 'projectId' | 'name'>;
@@ -190,7 +191,7 @@ export function ProjectSentList({ project, onChanged }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   flex: { flex: 1 },
   hint: { fontSize: 13, color: '#6b7280', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
   listPad: { paddingHorizontal: 12, paddingBottom: 12 },
@@ -241,4 +242,4 @@ const styles = StyleSheet.create({
   },
   previewImg: { width: '100%', height: '80%' },
   previewHint: { color: '#e5e7eb', marginTop: 12 },
-});
+}));

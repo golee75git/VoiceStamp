@@ -42,6 +42,7 @@ import {
 import { listFollowLinkChain, resolveFollowRootId } from '../services/stampRepository';
 import { moveStampsToTrash } from '../services/stampTrash';
 import type { Stamp } from '../types/stamp';
+import { skinned } from '../services/skin';
 
 /** Same chips as list/inbox Excel. FOLLOW_XLSX_PHOTO_PX */
 const FOLLOW_XLSX_PX_PRESETS = [180, 240, 320, 480, 800] as const;
@@ -831,7 +832,7 @@ export function FollowLinkCompareSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   gestureRoot: {
     flex: 1,
   },
@@ -1098,4 +1099,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 15,
   },
-});
+}));

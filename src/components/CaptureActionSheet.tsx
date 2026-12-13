@@ -1,4 +1,5 @@
 import { Image, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { skinned } from '../services/skin';
 
 type CaptureActionSheetProps = {
   visible: boolean;
@@ -67,7 +68,7 @@ export function CaptureActionSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',
@@ -171,4 +172,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-});
+}));

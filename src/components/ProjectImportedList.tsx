@@ -19,6 +19,7 @@ import type { OwnedProject, ProjectImportFolderMode } from '../services/projectC
 import { listStamps } from '../services/stampRepository';
 import { moveStampsToTrash } from '../services/stampTrash';
 import type { Stamp } from '../types/stamp';
+import { skinned } from '../services/skin';
 
 type Props = {
   project: OwnedProject;
@@ -154,7 +155,7 @@ export function ProjectImportedList({ project, folderMode, onChanged }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   flex: { flex: 1 },
   hint: {
     paddingHorizontal: 20,
@@ -208,4 +209,4 @@ const styles = StyleSheet.create({
   },
   previewImg: { width: '100%', height: '80%' },
   previewHint: { color: '#fff', marginTop: 12, fontWeight: '600' },
-});
+}));

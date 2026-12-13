@@ -102,6 +102,7 @@ import {
 import { listStamps } from '../services/stampRepository';
 import { moveStampsToTrash } from '../services/stampTrash';
 import type { Stamp } from '../types/stamp';
+import { skinned } from '../services/skin';
 
 export type ProjectCollectPhase = 'hub' | 'create' | 'qr' | 'join' | 'inbox' | 'sent';
 
@@ -1935,7 +1936,7 @@ export function ProjectCollectScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f9fafb' },
   flex: { flex: 1 },
   header: {
@@ -2264,4 +2265,4 @@ const styles = StyleSheet.create({
     borderBottomColor: '#e5e7eb',
   },
   templatePickerName: { fontSize: 16, fontWeight: '600', color: '#111' },
-});
+}));

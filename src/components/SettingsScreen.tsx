@@ -125,6 +125,7 @@ import {
   pickAndInstallOverlayMark,
 } from '../services/overlayMark';
 import { SOURCE_URL_MAX_LEN } from '../services/qrUrlExtractService';
+import { skinned } from '../services/skin';
 
 const FLOOR_PICKER_OPTIONS: FloorPickerMode[] = ['off', 'school_only', 'always'];
 const FLOOR_DISPLAY_OPTIONS: FloorDisplayMode[] = ['suffix', 'cursor'];
@@ -583,20 +584,20 @@ export function SettingsScreen({
           <>
           <Text style={[styles.label, styles.sectionGap]}>카메라 홈 배경</Text>
           <Text style={styles.hint}>
-            촬영 전 화면 키비주얼입니다. 「기본」은 검정 뒤 배경, 「스타일 2」는 흰색 뒤 배경입니다. 앱에
-            포함된 이미지만 선택할 수 있습니다.
+            촬영 전 화면입니다. 「기본」「스타일 2」는 그림 배경이고, 「소인」「목소리 파문」「현장 일지」「현장 무전기」「하루 궤적」은
+            화면 배치까지 바뀝니다.
             {cameraHand === 'left'
-              ? ' 왼손에서는 밝은 테마(배경·아이콘)가 고정되며, 이 설정은 오른손일 때만 화면에 적용됩니다.'
+              ? ' 왼손에서는 「기본」「스타일 2」가 같은 밝은 화면으로 보입니다.'
               : ''}
           </Text>
-          <View style={styles.optionRow}>
+          <View style={[styles.optionRow, { flexWrap: 'wrap' }]}>
             {CAMERA_HOME_BG_OPTIONS.map((option) => {
               const selected = cameraHomeBg === option;
-              const bgDisabled = saving || cameraHand === 'left';
+              const bgDisabled = saving;
               return (
                 <Pressable
                   key={option}
-                  style={[styles.optionButton, selected && styles.optionButtonSelected]}
+                  style={[styles.optionButton, { flexBasis: '30%' }, selected && styles.optionButtonSelected]}
                   onPress={() => setCameraHomeBgState(option)}
                   disabled={bgDisabled}
                 >
@@ -1773,7 +1774,7 @@ export function SettingsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f9fafb',
@@ -1980,4 +1981,4 @@ const styles = StyleSheet.create({
     color: '#9ca3af',
     textAlign: 'center',
   },
-});
+}));

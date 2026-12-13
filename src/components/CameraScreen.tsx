@@ -23,7 +23,8 @@ import { takePhotoWithSystemCamera } from '../services/pickStampImage';
 import { readShotEpochFromExif } from '../services/shotClock';
 import { getCurrentLocationSnapshot, getFastLocationSnapshot, type LocationSnapshot } from '../services/locationService';
 import { saveQuickCapture, type QuickCaptureLocation } from '../services/quickCaptureSave';
-import { getCameraHand, getCameraHomeBg, getCaptureAfterMode, getContinuousCaptureCamera, getPrimaryCaptureCamera, getShutterSoundEnabled, isGpsPlaceEnabled, cameraHomeBgFill, type CameraHand, type CameraHomeBg, type ContinuousCaptureCamera } from '../services/settingsService';
+import { getCameraHand, getCameraHomeBg, getCaptureAfterMode, getContinuousCaptureCamera, getPrimaryCaptureCamera, getShutterSoundEnabled, isGpsPlaceEnabled, cameraHomeBgFill, isThemeHomeBg, type CameraHand, type CameraHomeBg, type ContinuousCaptureCamera, type ImageHomeBg } from '../services/settingsService';
+import { ThemeHome } from './HomeThemes';
 import type { CaptureStampForExport } from '../services/exportStampImage';
 import { STAMP_CAPTURE_JPEG_QUALITY } from '../constants/captureImageBudget';
 import { pickPreferredStampPictureSize } from '../utils/cameraPictureSize';
@@ -62,7 +63,7 @@ const cameraHomeMainint1 = require('../../assets/camera-home-mainint1.png');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const cameraHomeLeftHand = require('../../assets/mainint1.png');
 
-const CAMERA_HOME_IMAGES: Record<CameraHomeBg, number> = {
+const CAMERA_HOME_IMAGES: Record<ImageHomeBg, number> = {
   mainint: cameraHomeMainint,
   mainint1: cameraHomeMainint1,
 };
@@ -1155,7 +1156,9 @@ export function CameraScreen({
 
   // Left-hand theme: fixed light key visual + contrasting nav icons (overrides home-bg setting).
   const isLeftHand = cameraHand === 'left';
-  const homeImage = isLeftHand ? cameraHomeLeftHand : CAMERA_HOME_IMAGES[cameraHomeBg];
+  // Drawn layouts are symmetric, so they apply to either hand.
+  const theme = isThemeHomeBg(cameraHomeBg) ? cameraHomeBg : null;
+  const homeImage = isLeftHand ? cameraHomeLeftHand : CAMERA_HOME_IMAGES[isThemeHomeBg(cameraHomeBg) ? 'mainint' : cameraHomeBg];
   const homeFill = isLeftHand ? '#ffffff' : cameraHomeBgFill(cameraHomeBg);
   const homeOnLight = isLeftHand || cameraHomeBg === 'mainint1';
   const activeListIcon = isLeftHand ? listIconLeft : listIcon;
@@ -1173,6 +1176,23 @@ export function CameraScreen({
 
   return (
     <View style={[styles.container, { backgroundColor: homeFill }]}>
+      {theme ? (
+        <ThemeHome
+          theme={theme}
+          refreshKey={refreshKey}
+          disabled={cameraBusy || actionSheetVisible}
+          busyText={cameraBusy ? busyHint ?? '카메라 여는 중…' : null}
+          notice={saveFeedback}
+          joinName={collectJoinName}
+          onCapture={() => void openPrimaryCapture()}
+          onVoice={Platform.OS === 'android' ? () => void startVoiceCapture() : undefined}
+          onCollect={projectCollectEnabled ? onOpenProjectCollect : undefined}
+          onTemplate={() => setTemplateSheetVisible(true)}
+          onList={onOpenList}
+          onSettings={onOpenSettings}
+        />
+      ) : (
+      <>
       <View style={[styles.launcher, { backgroundColor: homeFill }]}>
         <View style={[styles.launcherSplash, { paddingBottom: splashLift }]}>
           <Image
@@ -1303,6 +1323,8 @@ export function CameraScreen({
           <Text style={[styles.cameraHomeMenuLabel, homeOnLight && styles.cameraHomeMenuLabelOnLight, menuWordStyle]}>설정</Text>
         </Pressable>
       </View>
+      </>
+      )}
 
       <FieldTemplateSheet
         visible={templateSheetVisible}

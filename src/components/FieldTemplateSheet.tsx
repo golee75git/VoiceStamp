@@ -22,6 +22,7 @@ import {
   type StampFieldTemplate,
 } from '../services/stampFieldTemplates';
 import { CustomFieldTemplateEditor } from './CustomFieldTemplateEditor';
+import { skinned } from '../services/skin';
 
 type FieldTemplateSheetProps = {
   visible: boolean;
@@ -286,7 +287,7 @@ export function FieldTemplateSheet({ visible, onClose, onApplied }: FieldTemplat
   );
 }
 
-const styles = StyleSheet.create({
+const styles = skinned(StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',
@@ -478,4 +479,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#374151',
   },
-});
+}));
