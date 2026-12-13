@@ -43,4 +43,4 @@ build-apk.bat
 
 ## 최신 APK
 
-권장: `releases/VoiceStamp_20260817_101059.apk` — 종료 안내에 사업 이름 · 상세는 [docs/CHANGELOG.md](./docs/CHANGELOG.md)
+권장: `releases/VoiceStamp_20261213_232929.apk` — 음성 촬영 모드와 홈 배경 · 상세는 [docs/CHANGELOG.md](./docs/CHANGELOG.md)
